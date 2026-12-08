@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod loadavg;
+mod native;
+mod platform;
+mod stub;
+#[cfg(windows)]
+mod winapi;
+
+pub use native::{NativeSensors, cpu_count, network_interfaces, uptime_seconds};
+pub use stub::{RandomSensors, StaticSensors};
 use tsm_core::HwSensors;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -65,12 +74,21 @@ pub trait Sensors: Send + Sync {
 }
 
 pub fn create(kind: HwSensors) -> Box<dyn Sensors> {
-    let _ = kind;
-    todo!()
+    match kind {
+        HwSensors::Stub => Box::new(RandomSensors),
+        HwSensors::Static => Box::new(StaticSensors),
+        HwSensors::Lhm => {
+            tracing::warn!(
+                "LibreHardwareMonitor sensors are not supported yet, using native sensors"
+            );
+            Box::new(NativeSensors::new())
+        }
+        HwSensors::Auto | HwSensors::Python => Box::new(NativeSensors::new()),
+    }
 }
 
 pub fn list_fans() -> Vec<FanInfo> {
-    Vec::new()
+    platform::fans()
 }
 
 pub fn is_cpu_fan(label: &str) -> bool {

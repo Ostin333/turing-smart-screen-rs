@@ -8,7 +8,14 @@ publish.workspace = true
 [dependencies]
 ab_glyph = "0.2.32"
 anyhow = "1.0.105"
+cbc = "0.2.1"
+chrono = "0.4.45"
+des = "0.9.0"
 image = "0.25.10"
+nusb = "0.2.9"
 serialport = "4.10.1"
 tracing = "0.1.44"
 tsm-core = { version = "0.1.0", path = "../tsm-core" }
+
+[dev-dependencies]
+sha2 = "0.11.3"

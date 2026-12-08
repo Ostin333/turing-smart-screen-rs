@@ -7,6 +7,11 @@ publish.workspace = true
 
 [dependencies]
 anyhow = "1.0.105"
+nvml-wrapper = "0.13.0"
+rand = "0.10.4"
 sysinfo = "0.40.5"
 tracing = "0.1.44"
 tsm-core = { version = "0.1.0", path = "../tsm-core" }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_System_Performance", "Win32_Foundation", "Win32_System_ProcessStatus", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock"] }

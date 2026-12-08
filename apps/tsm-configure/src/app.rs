@@ -1,0 +1,795 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use std::sync::Arc;
+
+use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::select::{Select, SelectEvent, SelectState};
+use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
+use gpui_kit::component::switch::Switch;
+use gpui_kit::component::{h_flex, v_flex, Disableable as _, IconName, IndexPath};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    div, px, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render,
+    RenderImage, SharedString, StatefulInteractiveElement, Styled, Subscription, Window,
+};
+use tsm_core::config_file::ConfigFile;
+use tsm_core::{paths, AppConfig, HwSensors};
+use tsm_ui::{
+    hsla, palette, render_image_from_rgba, spacing, CommandBar, ImagePreview, InfoBar, NavItem, NavigationPane,
+    PageHeader, Severity, SettingsCard, SettingsSection, Text, Tone,
+};
+
+use crate::model::{self, Settings, ThemeInfo};
+use crate::platform;
+
+const AUTOMATIC_DETECTION: &str = "Automatic detection";
+const NONE: &str = "None";
+const CONTROL_WIDTH: f32 = 260.0;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    Display,
+    Theme,
+    Sensors,
+    WeatherAndPing,
+    Startup,
+}
+
+const PAGES: [Page; 5] = [Page::Display, Page::Theme, Page::Sensors, Page::WeatherAndPing, Page::Startup];
+
+impl Page {
+    pub fn from_name(name: &str) -> Option<Self> {
+        Some(match name.to_ascii_lowercase().as_str() {
+            "display" => Page::Display,
+            "theme" => Page::Theme,
+            "sensors" => Page::Sensors,
+            "weather" => Page::WeatherAndPing,
+            "startup" => Page::Startup,
+            _ => return None,
+        })
+    }
+
+    fn nav_item(self) -> NavItem {
+        match self {
+            Page::Display => NavItem::new(IconName::LayoutDashboard, "Display"),
+            Page::Theme => NavItem::new(IconName::Palette, "Theme"),
+            Page::Sensors => NavItem::new(IconName::Cpu, "Hardware sensors"),
+            Page::WeatherAndPing => NavItem::new(IconName::Globe, "Weather & ping"),
+            Page::Startup => NavItem::new(IconName::Play, "Startup"),
+        }
+    }
+}
+
+type StringSelect = Entity<SelectState<Vec<SharedString>>>;
+
+pub struct ConfigureWindow {
+    page: Page,
+    settings: Settings,
+    themes: Vec<ThemeInfo>,
+    autostart: bool,
+    is_admin: bool,
+    preview: Option<Arc<RenderImage>>,
+    status: Option<(Severity, SharedString)>,
+    model_select: StringSelect,
+    size_select: StringSelect,
+    com_select: StringSelect,
+    orientation_select: StringSelect,
+    theme_select: StringSelect,
+    sensors_select: StringSelect,
+    ethernet_select: StringSelect,
+    wifi_select: StringSelect,
+    fan_select: StringSelect,
+    units_select: StringSelect,
+    language_select: StringSelect,
+    brightness: Entity<SliderState>,
+    ping_input: Entity<InputState>,
+    api_key_input: Entity<InputState>,
+    latitude_input: Entity<InputState>,
+    longitude_input: Entity<InputState>,
+    city_input: Entity<InputState>,
+    city_results: Vec<CityResult>,
+    _subscriptions: Vec<Subscription>,
+}
+
+#[derive(Clone)]
+struct CityResult {
+    label: SharedString,
+    latitude: f64,
+    longitude: f64,
+}
+
+fn shared(items: impl IntoIterator<Item = impl Into<SharedString>>) -> Vec<SharedString> {
+    items.into_iter().map(Into::into).collect()
+}
+
+fn select(
+    items: Vec<SharedString>,
+    selected: &str,
+    window: &mut Window,
+    cx: &mut Context<ConfigureWindow>,
+) -> StringSelect {
+    let index = items.iter().position(|item| item.as_ref() == selected).unwrap_or(0);
+    cx.new(|cx| SelectState::new(items, Some(IndexPath::new(index)), window, cx))
+}
+
+fn input(value: &str, window: &mut Window, cx: &mut Context<ConfigureWindow>) -> Entity<InputState> {
+    let value = SharedString::from(value.to_owned());
+    cx.new(|cx| InputState::new(window, cx).default_value(value))
+}
+
+impl ConfigureWindow {
+    pub fn new(page: Page, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let themes = model::scan_themes(&paths::themes_dir());
+        let config = AppConfig::load_default();
+        let (settings, status) = match &config {
+            Ok(config) => (Settings::from_config(config, &themes), None),
+            Err(error) => {
+                let fallback = AppConfig::parse(DEFAULT_CONFIG).expect("built-in configuration is valid");
+                (
+                    Settings::from_config(&fallback, &themes),
+                    Some((Severity::Error, SharedString::from(format!("{error:#}")))),
+                )
+            }
+        };
+
+        let com_ports = std::iter::once(AUTOMATIC_DETECTION.to_owned())
+            .chain(serialport::available_ports().unwrap_or_default().into_iter().map(|port| port.port_name));
+        let interfaces = std::iter::once(NONE.to_owned()).chain(tsm_sensors::network_interfaces());
+
+        let model_select = select(shared(model::MODELS), &settings.model, window, cx);
+        let size_select = select(shared(model::sizes_for_model(&settings.model)), &settings.size, window, cx);
+        let com_select = select(
+            shared(com_ports),
+            settings.com_port.as_deref().unwrap_or(AUTOMATIC_DETECTION),
+            window,
+            cx,
+        );
+        let orientation_select = select(
+            shared(["Classic", "Reverse"]),
+            if settings.reverse { "Reverse" } else { "Classic" },
+            window,
+            cx,
+        );
+        let theme_names = theme_names(&themes, &settings.size);
+        let theme_select = select(shared(theme_names), &settings.theme, window, cx);
+        let sensors_select = select(
+            shared(model::HW_SENSORS.iter().map(|(_, label)| *label)),
+            sensors_label(settings.hw_sensors),
+            window,
+            cx,
+        );
+        let ethernet_select =
+            select(shared(interfaces.clone()), settings.ethernet.as_deref().unwrap_or(NONE), window, cx);
+        let wifi_select = select(shared(interfaces), settings.wifi.as_deref().unwrap_or(NONE), window, cx);
+        let fan_select = select(shared(fan_choices()), settings.cpu_fan.as_deref().unwrap_or(AUTOMATIC_DETECTION), window, cx);
+        let units_select = select(
+            shared(model::WEATHER_UNITS.iter().map(|(_, label)| *label)),
+            label_for(&model::WEATHER_UNITS, &settings.weather_units),
+            window,
+            cx,
+        );
+        let language_select = select(
+            shared(model::WEATHER_LANGUAGES.iter().map(|(_, label)| *label)),
+            label_for(model::WEATHER_LANGUAGES, &settings.weather_language),
+            window,
+            cx,
+        );
+        let brightness_value = settings.brightness as f32;
+        let brightness =
+            cx.new(|_| SliderState::new().min(0.).max(100.).step(1.).default_value(brightness_value));
+        let ping_input = input(&settings.ping, window, cx);
+        let api_key_input = cx.new(|cx| {
+            InputState::new(window, cx).masked(true).default_value(SharedString::from(settings.weather_api_key.clone()))
+        });
+        let latitude_input = input(&settings.weather_latitude, window, cx);
+        let longitude_input = input(&settings.weather_longitude, window, cx);
+        let city_input = cx.new(|cx| InputState::new(window, cx).placeholder("City name"));
+
+        let mut subscriptions = vec![
+            cx.subscribe_in(&model_select, window, Self::on_model_selected),
+            cx.subscribe_in(&size_select, window, Self::on_size_selected),
+            cx.subscribe_in(&theme_select, window, Self::on_theme_selected),
+            cx.subscribe(&brightness, |this, _, event: &SliderEvent, cx| {
+                let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
+                this.settings.brightness = value.end().round() as u8;
+                cx.notify();
+            }),
+            cx.subscribe_in(&city_input, window, |this, _, event: &InputEvent, window, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    this.search_city(window, cx);
+                }
+            }),
+        ];
+        for simple in [&com_select, &orientation_select, &sensors_select, &ethernet_select, &wifi_select, &fan_select, &units_select, &language_select] {
+            subscriptions.push(cx.subscribe_in(simple, window, |this, _, _: &SelectEvent<Vec<SharedString>>, _, cx| {
+                this.collect_selects(cx);
+                cx.notify();
+            }));
+        }
+
+        window.observe_window_appearance(|window, cx| tsm_ui::theme::follow_system_appearance(window, cx)).detach();
+
+        let mut this = Self {
+            page,
+            settings,
+            themes,
+            autostart: platform::is_autostart_enabled(),
+            is_admin: platform::is_admin(),
+            preview: None,
+            status,
+            model_select,
+            size_select,
+            com_select,
+            orientation_select,
+            theme_select,
+            sensors_select,
+            ethernet_select,
+            wifi_select,
+            fan_select,
+            units_select,
+            language_select,
+            brightness,
+            ping_input,
+            api_key_input,
+            latitude_input,
+            longitude_input,
+            city_input,
+            city_results: Vec::new(),
+            _subscriptions: subscriptions,
+        };
+        this.load_preview();
+        this
+    }
+
+    fn selected(select: &StringSelect, cx: &Context<Self>) -> Option<String> {
+        select.read(cx).selected_value().map(|value| value.to_string())
+    }
+
+    fn collect_selects(&mut self, cx: &mut Context<Self>) {
+        let pick = |select: &StringSelect, cx: &Context<Self>| Self::selected(select, cx);
+        self.settings.com_port = pick(&self.com_select, cx).filter(|port| port != AUTOMATIC_DETECTION);
+        self.settings.reverse = pick(&self.orientation_select, cx).as_deref() == Some("Reverse");
+        if let Some(label) = pick(&self.sensors_select, cx) {
+            if let Some((kind, _)) = model::HW_SENSORS.iter().find(|(_, l)| *l == label) {
+                self.settings.hw_sensors = *kind;
+            }
+        }
+        self.settings.ethernet = pick(&self.ethernet_select, cx).filter(|name| name != NONE);
+        self.settings.wifi = pick(&self.wifi_select, cx).filter(|name| name != NONE);
+        self.settings.cpu_fan = pick(&self.fan_select, cx)
+            .filter(|fan| fan != AUTOMATIC_DETECTION)
+            .map(|fan| fan.split(' ').next().unwrap_or_default().to_owned());
+        if let Some(label) = pick(&self.units_select, cx) {
+            if let Some((key, _)) = model::WEATHER_UNITS.iter().find(|(_, l)| *l == label) {
+                self.settings.weather_units = (*key).to_owned();
+            }
+        }
+        if let Some(label) = pick(&self.language_select, cx) {
+            if let Some((key, _)) = model::WEATHER_LANGUAGES.iter().find(|(_, l)| *l == label) {
+                self.settings.weather_language = (*key).to_owned();
+            }
+        }
+    }
+
+    fn collect_inputs(&mut self, cx: &mut Context<Self>) {
+        self.settings.ping = self.ping_input.read(cx).value().to_string();
+        self.settings.weather_api_key = self.api_key_input.read(cx).value().to_string();
+        self.settings.weather_latitude = self.latitude_input.read(cx).value().to_string();
+        self.settings.weather_longitude = self.longitude_input.read(cx).value().to_string();
+    }
+
+    fn on_model_selected(
+        &mut self,
+        _: &StringSelect,
+        event: &SelectEvent<Vec<SharedString>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let SelectEvent::Confirm(Some(model)) = event else { return };
+        self.settings.model = model.to_string();
+        let sizes = shared(model::sizes_for_model(model));
+        if !sizes.iter().any(|size| size.as_ref() == self.settings.size) {
+            self.settings.size = sizes.first().map(|size| size.to_string()).unwrap_or_default();
+        }
+        let size = self.settings.size.clone();
+        self.size_select.update(cx, |state, cx| {
+            state.set_items(sizes.clone(), window, cx);
+            state.set_selected_value(&SharedString::from(size), window, cx);
+        });
+        self.refresh_themes(window, cx);
+    }
+
+    fn on_size_selected(
+        &mut self,
+        _: &StringSelect,
+        event: &SelectEvent<Vec<SharedString>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let SelectEvent::Confirm(Some(size)) = event else { return };
+        self.settings.size = size.to_string();
+        self.refresh_themes(window, cx);
+    }
+
+    fn refresh_themes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let names = shared(theme_names(&self.themes, &self.settings.size));
+        if !names.iter().any(|name| name.as_ref() == self.settings.theme) {
+            self.settings.theme = names.first().map(|name| name.to_string()).unwrap_or_default();
+        }
+        let theme = SharedString::from(self.settings.theme.clone());
+        self.theme_select.update(cx, |state, cx| {
+            state.set_items(names, window, cx);
+            state.set_selected_value(&theme, window, cx);
+        });
+        self.load_preview();
+        cx.notify();
+    }
+
+    fn on_theme_selected(
+        &mut self,
+        _: &StringSelect,
+        event: &SelectEvent<Vec<SharedString>>,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let SelectEvent::Confirm(Some(theme)) = event else { return };
+        self.settings.theme = theme.to_string();
+        self.load_preview();
+        cx.notify();
+    }
+
+    fn load_preview(&mut self) {
+        let path = paths::themes_dir().join(&self.settings.theme).join("preview.png");
+        self.preview = image::open(path).ok().map(|image| render_image_from_rgba(&image.to_rgba8()));
+    }
+
+    fn save(&mut self, cx: &mut Context<Self>) -> bool {
+        self.collect_selects(cx);
+        self.collect_inputs(cx);
+        let path = paths::config_file();
+        let result = ConfigFile::load(&path)
+            .or_else(|_| Ok::<_, anyhow::Error>(ConfigFile::from_text(DEFAULT_CONFIG)))
+            .and_then(|mut file| {
+                self.settings.write_to(&mut file)?;
+                file.save(&path)
+            })
+            .and_then(|_| platform::set_autostart(self.autostart));
+        match result {
+            Ok(()) => {
+                self.status = Some((Severity::Success, "Settings saved".into()));
+                true
+            }
+            Err(error) => {
+                self.status = Some((Severity::Error, format!("{error:#}").into()));
+                false
+            }
+        }
+    }
+
+    fn save_and_run(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.save(cx) {
+            cx.notify();
+            return;
+        }
+        platform::stop_running_monitor();
+        match platform::start_monitor() {
+            Ok(()) => window.remove_window(),
+            Err(error) => {
+                self.status = Some((Severity::Error, format!("{error:#}").into()));
+                cx.notify();
+            }
+        }
+    }
+
+    fn search_city(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        self.collect_inputs(cx);
+        self.collect_selects(cx);
+        let city = self.city_input.read(cx).value().to_string();
+        let api_key = self.settings.weather_api_key.clone();
+        let language = self.settings.weather_language.clone();
+        if api_key.trim().is_empty() {
+            self.status = Some((Severity::Warning, "Enter your OpenWeatherMap API key first".into()));
+            cx.notify();
+            return;
+        }
+        let task = cx.background_executor().spawn(async move { geocode(&city, &api_key, &language) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok(results) if results.is_empty() => {
+                        this.status = Some((Severity::Warning, "No city found with this name".into()));
+                        this.city_results.clear();
+                    }
+                    Ok(results) => {
+                        this.status = None;
+                        this.city_results = results;
+                    }
+                    Err(error) => this.status = Some((Severity::Error, format!("{error:#}").into())),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn pick_city(&mut self, city: CityResult, window: &mut Window, cx: &mut Context<Self>) {
+        self.latitude_input.update(cx, |state, cx| state.set_value(city.latitude.to_string(), window, cx));
+        self.longitude_input.update(cx, |state, cx| state.set_value(city.longitude.to_string(), window, cx));
+        self.city_results.clear();
+        cx.notify();
+    }
+
+    fn render_display_page(&self) -> impl IntoElement {
+        let simulated = self.settings.is_simulated();
+        v_flex()
+            .child(PageHeader::new("Display").description("Choose your smart screen model and how it connects."))
+            .child(
+                SettingsSection::titled("Screen")
+                    .child(
+                        SettingsCard::new("model", "Model")
+                            .icon(IconName::LayoutDashboard)
+                            .description("Smart screen brand and hardware revision")
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.model_select))),
+                    )
+                    .child(
+                        SettingsCard::new("size", "Size")
+                            .icon(IconName::Frame)
+                            .description("Screen diagonal; it filters the available themes")
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.size_select))),
+                    )
+                    .child(
+                        SettingsCard::new("com-port", "Connection port")
+                            .icon(IconName::Network)
+                            .description("Leave on automatic detection unless the screen is not found")
+                            .disabled(simulated)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.com_select).disabled(simulated))),
+                    ),
+            )
+            .child(
+                SettingsSection::titled("Appearance")
+                    .child(
+                        SettingsCard::new("orientation", "Orientation")
+                            .icon(IconName::RotateCw)
+                            .description("Use reverse if the screen is mounted upside down")
+                            .disabled(simulated)
+                            .control(
+                                div().w(px(CONTROL_WIDTH)).child(Select::new(&self.orientation_select).disabled(simulated)),
+                            ),
+                    )
+                    .child(
+                        SettingsCard::new("brightness", "Brightness")
+                            .icon(IconName::Sun)
+                            .disabled(simulated)
+                            .control(
+                                h_flex()
+                                    .w(px(CONTROL_WIDTH))
+                                    .gap(px(spacing::M))
+                                    .child(div().flex_1().child(Slider::new(&self.brightness).disabled(simulated)))
+                                    .child(div().w(px(40.)).child(Text::body(format!("{}%", self.settings.brightness)))),
+                            ),
+                    )
+                    .when(
+                        model::shows_brightness_warning(&self.settings.model, &self.settings.size, self.settings.brightness),
+                        |section| {
+                            section.child(
+                                InfoBar::new(Severity::Warning, "High brightness")
+                                    .message("Turing 3.5\" screens can get hot above 50%."),
+                            )
+                        },
+                    ),
+            )
+    }
+
+    fn render_theme_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let author = self
+            .themes
+            .iter()
+            .find(|theme| theme.name == self.settings.theme)
+            .and_then(|theme| theme.author.clone());
+        let (preview_width, preview_height) = preview_size(&self.settings.size);
+        v_flex()
+            .child(PageHeader::new("Theme").description("Pick what your screen shows. Themes are filtered by screen size."))
+            .child(
+                SettingsSection::new()
+                    .child(
+                        SettingsCard::new("theme", "Theme")
+                            .icon(IconName::Palette)
+                            .description(format!("Themes for {} screens", self.settings.size))
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.theme_select)))
+                            .footer(
+                                h_flex()
+                                    .gap(px(spacing::L))
+                                    .items_start()
+                                    .child(ImagePreview::new(self.preview.clone(), preview_width, preview_height))
+                                    .child(
+                                        v_flex()
+                                            .gap(px(spacing::XS))
+                                            .child(Text::body_strong(self.settings.theme.clone()))
+                                            .when_some(author, |column, author| {
+                                                column.child(Text::caption(format!("By {author}")))
+                                            }),
+                                    ),
+                            ),
+                    )
+                    .child(
+                        SettingsCard::new("themes-folder", "Open themes folder")
+                            .icon(IconName::FolderOpen)
+                            .description("Add your own themes or edit existing ones")
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if let Err(error) = platform::open_folder(&paths::themes_dir()) {
+                                    this.status = Some((Severity::Error, format!("{error:#}").into()));
+                                    cx.notify();
+                                }
+                            })),
+                    ),
+            )
+    }
+
+    fn render_sensors_page(&self) -> impl IntoElement {
+        let fake_data = matches!(self.settings.hw_sensors, HwSensors::Stub | HwSensors::Static);
+        let lhm_without_admin = cfg!(windows)
+            && matches!(self.settings.hw_sensors, HwSensors::Lhm)
+            && !self.is_admin;
+        v_flex()
+            .child(PageHeader::new("Hardware sensors").description("Where readings come from and which network cards to watch."))
+            .child(
+                SettingsSection::titled("Readings")
+                    .child(
+                        SettingsCard::new("sensors", "Hardware monitoring")
+                            .icon(IconName::Cpu)
+                            .description("Fake data is useful to try themes without real sensors")
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.sensors_select))),
+                    )
+                    .when(lhm_without_admin, |section| {
+                        section.child(
+                            InfoBar::new(Severity::Error, "Administrator rights required")
+                                .message("Restart as administrator or select another hardware monitoring."),
+                        )
+                    })
+                    .when(!cfg!(windows), |section| {
+                        section.child(
+                            SettingsCard::new("cpu-fan", "CPU fan")
+                                .icon(IconName::RefreshCw)
+                                .description("Pick the fan that cools your CPU if automatic detection fails")
+                                .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.fan_select))),
+                        )
+                    }),
+            )
+            .child(
+                SettingsSection::titled("Network")
+                    .child(
+                        SettingsCard::new("ethernet", "Ethernet card")
+                            .icon(IconName::Network)
+                            .disabled(fake_data)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.ethernet_select).disabled(fake_data))),
+                    )
+                    .child(
+                        SettingsCard::new("wifi", "Wi-Fi card")
+                            .icon(IconName::Globe)
+                            .disabled(fake_data)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.wifi_select).disabled(fake_data))),
+                    ),
+            )
+    }
+
+    fn render_weather_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let results = self.city_results.iter().enumerate().map(|(index, city)| {
+            let city = city.clone();
+            SettingsCard::new(("city", index), city.label.clone())
+                .icon(IconName::Map)
+                .description(format!("{:.4}, {:.4}", city.latitude, city.longitude))
+                .on_click(cx.listener(move |this, _, window, cx| this.pick_city(city.clone(), window, cx)))
+        });
+        v_flex()
+            .child(PageHeader::new("Weather & ping").description("Only needed by themes that show weather or network latency."))
+            .child(
+                SettingsSection::titled("Ping").child(
+                    SettingsCard::new("ping", "Address to ping")
+                        .icon(IconName::Network)
+                        .description("IP address or host name, e.g. 8.8.8.8")
+                        .control(div().w(px(CONTROL_WIDTH)).child(Input::new(&self.ping_input))),
+                ),
+            )
+            .child(
+                SettingsSection::titled("Weather")
+                    .child(
+                        SettingsCard::new("api-key", "OpenWeatherMap API key")
+                            .icon(IconName::Settings2)
+                            .description("Needs the One Call API 3.0 subscription (1000 free calls a day)")
+                            .control(div().w(px(CONTROL_WIDTH)).child(Input::new(&self.api_key_input).mask_toggle()))
+                            .footer(
+                                Button::new("get-api-key")
+                                    .link()
+                                    .label("Get an API key")
+                                    .on_click(|_, _, _| platform::open_url("https://home.openweathermap.org/users/sign_up")),
+                            ),
+                    )
+                    .child(
+                        SettingsCard::new("city", "Find location by city")
+                            .icon(IconName::Search)
+                            .control(
+                                h_flex()
+                                    .w(px(CONTROL_WIDTH))
+                                    .gap(px(spacing::S))
+                                    .child(div().flex_1().child(Input::new(&self.city_input)))
+                                    .child(
+                                        Button::new("search-city")
+                                            .icon(IconName::Search)
+                                            .on_click(cx.listener(|this, _, window, cx| this.search_city(window, cx))),
+                                    ),
+                            ),
+                    )
+                    .children(results)
+                    .child(
+                        SettingsCard::new("latitude", "Latitude")
+                            .icon(IconName::Map)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Input::new(&self.latitude_input))),
+                    )
+                    .child(
+                        SettingsCard::new("longitude", "Longitude")
+                            .icon(IconName::Map)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Input::new(&self.longitude_input))),
+                    )
+                    .child(
+                        SettingsCard::new("units", "Units")
+                            .icon(IconName::Sun)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.units_select))),
+                    )
+                    .child(
+                        SettingsCard::new("language", "Language")
+                            .icon(IconName::Globe)
+                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.language_select))),
+                    ),
+            )
+    }
+
+    fn render_startup_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        v_flex()
+            .child(PageHeader::new("Startup").description("Control when the system monitor runs."))
+            .child(
+                SettingsSection::new().child(
+                    SettingsCard::new("autostart", "Start automatically when I sign in")
+                        .icon(IconName::Play)
+                        .description("The system monitor starts in the background and shows its icon in the tray")
+                        .control(
+                            Switch::new("autostart-switch")
+                                .checked(self.autostart)
+                                .on_click(cx.listener(|this, checked: &bool, _, cx| {
+                                    this.autostart = *checked;
+                                    cx.notify();
+                                })),
+                        ),
+                ),
+            )
+    }
+}
+
+impl Render for ConfigureWindow {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = palette(cx);
+        let selected = PAGES.iter().position(|page| *page == self.page).unwrap_or(0);
+        let page = match self.page {
+            Page::Display => self.render_display_page().into_any_element(),
+            Page::Theme => self.render_theme_page(cx).into_any_element(),
+            Page::Sensors => self.render_sensors_page().into_any_element(),
+            Page::WeatherAndPing => self.render_weather_page(cx).into_any_element(),
+            Page::Startup => self.render_startup_page(cx).into_any_element(),
+        };
+        let lhm_blocks_run = cfg!(windows) && matches!(self.settings.hw_sensors, HwSensors::Lhm) && !self.is_admin;
+        let _ = window;
+
+        v_flex()
+            .size_full()
+            .bg(hsla(p.window))
+            .text_color(hsla(p.text_primary))
+            .child(
+                h_flex()
+                    .flex_1()
+                    .min_h_0()
+                    .items_start()
+                    .pt(px(spacing::L))
+                    .child(
+                        NavigationPane::new(PAGES.iter().map(|page| page.nav_item()).collect(), selected)
+                            .header(
+                                v_flex()
+                                    .child(Text::body_strong("Turing System Monitor"))
+                                    .child(Text::caption(format!("Version {}", platform::version())).tone(Tone::Tertiary)),
+                            )
+                            .on_select(cx.listener(|this, index: &usize, _, cx| {
+                                this.page = PAGES[*index];
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        div()
+                            .id("page")
+                            .flex_1()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .px(px(spacing::XXL))
+                            .pb(px(spacing::XL))
+                            .child(div().max_w(px(1000.)).child(page)),
+                    ),
+            )
+            .child(
+                CommandBar::new()
+                    .when_some(self.status.clone(), |bar, (severity, message)| {
+                        bar.leading(InfoBar::new(severity, message))
+                    })
+                    .trailing(
+                        Button::new("save")
+                            .label("Save")
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.save(cx);
+                                cx.notify();
+                            })),
+                    )
+                    .trailing(
+                        Button::new("save-and-run")
+                            .primary()
+                            .label("Save and run")
+                            .disabled(lhm_blocks_run)
+                            .on_click(cx.listener(|this, _, window, cx| this.save_and_run(window, cx))),
+                    ),
+            )
+    }
+}
+
+fn theme_names(themes: &[ThemeInfo], size: &str) -> Vec<String> {
+    model::themes_for_size(themes, size).into_iter().map(|theme| theme.name.clone()).collect()
+}
+
+fn sensors_label(kind: HwSensors) -> &'static str {
+    model::HW_SENSORS.iter().find(|(k, _)| *k == kind).map(|(_, label)| *label).unwrap_or("Automatic")
+}
+
+fn label_for(map: &[(&str, &'static str)], key: &str) -> &'static str {
+    map.iter().find(|(k, _)| *k == key).map(|(_, label)| *label).unwrap_or(map[0].1)
+}
+
+fn fan_choices() -> Vec<String> {
+    let fans = tsm_sensors::list_fans();
+    std::iter::once(AUTOMATIC_DETECTION.to_owned())
+        .chain(fans.into_iter().map(|fan| {
+            format!("{}/{} ({:.0}% - {:.0} RPM)", fan.controller, fan.label, fan.percent, fan.rpm)
+        }))
+        .collect()
+}
+
+fn preview_size(ui_size: &str) -> (f32, f32) {
+    let theme_size = model::theme_sizes_for(ui_size).first().copied().unwrap_or("3.5\"");
+    let (width, height) = tsm_core::theme::display_size_pixels(theme_size).unwrap_or((320, 480));
+    let scale = (360.0 / width.max(height) as f32).min(1.0);
+    (width as f32 * scale, height as f32 * scale)
+}
+
+fn geocode(city: &str, api_key: &str, language: &str) -> anyhow::Result<Vec<CityResult>> {
+    let response: serde_json::Value = ureq::get("http://api.openweathermap.org/geo/1.0/direct")
+        .query("q", city)
+        .query("limit", "10")
+        .query("appid", api_key)
+        .query("lang", language)
+        .call()?
+        .body_mut()
+        .read_json()?;
+    let entries = response.as_array().cloned().unwrap_or_default();
+    Ok(entries
+        .into_iter()
+        .filter_map(|entry| {
+            let name = entry["local_names"][language].as_str().or_else(|| entry["name"].as_str())?.to_owned();
+            let parts: Vec<String> = [Some(name), entry["state"].as_str().map(str::to_owned), entry["country"].as_str().map(str::to_owned)]
+                .into_iter()
+                .flatten()
+                .collect();
+            Some(CityResult {
+                label: parts.join(", ").into(),
+                latitude: entry["lat"].as_f64()?,
+                longitude: entry["lon"].as_f64()?,
+            })
+        })
+        .collect())
+}
+
+const DEFAULT_CONFIG: &str = include_str!("../../../config.yaml");

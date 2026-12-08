@@ -11,3 +11,4 @@ publish = false
 [profile.release]
 lto = "thin"
 codegen-units = 4
+strip = true

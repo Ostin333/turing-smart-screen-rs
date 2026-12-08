@@ -21,10 +21,16 @@ pub fn theme_file(theme_name: &str) -> PathBuf {
     paths::themes_dir().join(theme_name).join("theme.yaml")
 }
 
-pub fn render(config: &AppConfig, theme_name: &str, scratch_file: &Path, save_preview: bool) -> Result<RenderedTheme> {
+pub fn render(
+    config: &AppConfig,
+    theme_name: &str,
+    scratch_file: &Path,
+    save_preview: bool,
+    is_latest: impl Fn() -> bool,
+) -> Result<RenderedTheme> {
     let theme = Arc::new(Theme::load(theme_name)?);
     let rendered = tsm_monitor::preview::render_theme_preview(config, Arc::clone(&theme), scratch_file)?;
-    if save_preview {
+    if save_preview && is_latest() {
         rendered
             .save(theme.preview_file())
             .with_context(|| format!("Cannot update {}", theme.preview_file().display()))?;

@@ -4,6 +4,7 @@ use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -102,7 +103,7 @@ pub struct ThemeEditor {
     theme_select: ThemeSelect,
     watched_file: PathBuf,
     last_modified: Option<SystemTime>,
-    scratch_file: PathBuf,
+    latest_render: Arc<AtomicU64>,
     preview: Option<Arc<RenderImage>>,
     preview_size: (u32, u32),
     details: Option<ThemeDetails>,
@@ -136,7 +137,7 @@ impl ThemeEditor {
             watched_file,
             theme_name,
             theme_select,
-            scratch_file: std::env::temp_dir().join(format!("tsm-theme-editor-{}.png", std::process::id())),
+            latest_render: Arc::new(AtomicU64::new(0)),
             preview: None,
             preview_size: (0, 0),
             details: None,
@@ -193,10 +194,16 @@ impl ThemeEditor {
         self.rendering = true;
         let config = Arc::clone(&self.config);
         let theme_name = self.theme_name.clone();
-        let scratch_file = self.scratch_file.clone();
-        let task = cx
-            .background_executor()
-            .spawn(async move { render::render(&config, &theme_name, &scratch_file, save_preview) });
+        self.latest_render.store(generation, Ordering::SeqCst);
+        let latest_render = Arc::clone(&self.latest_render);
+        let scratch_file =
+            std::env::temp_dir().join(format!("tsm-theme-editor-{}-{generation}.png", std::process::id()));
+        let task = cx.background_executor().spawn(async move {
+            let is_latest = || latest_render.load(Ordering::SeqCst) == generation;
+            let result = render::render(&config, &theme_name, &scratch_file, save_preview, is_latest);
+            let _ = std::fs::remove_file(&scratch_file);
+            result
+        });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |editor, cx| {

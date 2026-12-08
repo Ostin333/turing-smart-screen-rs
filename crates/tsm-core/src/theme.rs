@@ -144,11 +144,10 @@ pub fn copy_default(defaults: &Value, target: &mut Value) {
         if !target.contains_key(key) {
             target.insert(key.clone(), default_value.clone());
         }
-        if default_value.is_mapping() {
-            if let Some(child) = target.get_mut(key) {
+        if default_value.is_mapping()
+            && let Some(child) = target.get_mut(key) {
                 copy_default(default_value, child);
             }
-        }
     }
 }
 

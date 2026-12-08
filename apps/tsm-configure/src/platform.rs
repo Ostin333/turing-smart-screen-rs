@@ -51,7 +51,7 @@ pub fn is_autostart_enabled() -> bool {
 pub fn set_autostart(enabled: bool, hardware_access: bool) -> Result<()> {
     let use_task = enabled && hardware_access;
     if use_task && !elevated_task::exists() {
-        elevated_task::create(&monitor_executable(), &tsm_core::paths::program_dir())?;
+        elevated_task::create(&monitor_executable(), tsm_core::paths::program_dir())?;
     }
     if !use_task && elevated_task::exists() {
         elevated_task::delete()?;
@@ -103,7 +103,7 @@ pub fn start_monitor(hardware_access: bool) -> Result<()> {
         return elevated_task::run();
     }
     if hardware_access && !is_admin() {
-        return elevation::run_as_admin(&executable, "", &directory, false).map(|_| ());
+        return elevation::run_as_admin(&executable, "", directory, false).map(|_| ());
     }
     Command::new(&executable)
         .current_dir(directory)

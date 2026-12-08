@@ -128,7 +128,7 @@ impl ThemeEditor {
             cx.new(|cx| SelectState::new(SearchableVec::new(theme_names), selected, window, cx).searchable(true));
         let subscriptions = vec![cx.subscribe_in(&theme_select, window, Self::on_theme_selected)];
 
-        window.observe_window_appearance(|window, cx| tsm_ui::theme::follow_system_appearance(window, cx)).detach();
+        window.observe_window_appearance(tsm_ui::theme::follow_system_appearance).detach();
 
         let watched_file = render::theme_file(&theme_name);
         let mut editor = Self {

@@ -242,7 +242,7 @@ impl ConfigureWindow {
             }));
         }
 
-        window.observe_window_appearance(|window, cx| tsm_ui::theme::follow_system_appearance(window, cx)).detach();
+        window.observe_window_appearance(tsm_ui::theme::follow_system_appearance).detach();
 
         let mut this = Self {
             page,
@@ -284,26 +284,23 @@ impl ConfigureWindow {
         let pick = |select: &StringSelect, cx: &Context<Self>| Self::selected(select, cx);
         self.settings.com_port = pick(&self.com_select, cx).filter(|port| port != AUTOMATIC_DETECTION);
         self.settings.reverse = pick(&self.orientation_select, cx).as_deref() == Some("Reverse");
-        if let Some(label) = pick(&self.sensors_select, cx) {
-            if let Some((kind, _)) = model::HW_SENSORS.iter().find(|(_, l)| *l == label) {
+        if let Some(label) = pick(&self.sensors_select, cx)
+            && let Some((kind, _)) = model::HW_SENSORS.iter().find(|(_, l)| *l == label) {
                 self.settings.hw_sensors = *kind;
             }
-        }
         self.settings.ethernet = pick(&self.ethernet_select, cx).filter(|name| name != NONE);
         self.settings.wifi = pick(&self.wifi_select, cx).filter(|name| name != NONE);
         self.settings.cpu_fan = pick(&self.fan_select, cx)
             .filter(|fan| fan != AUTOMATIC_DETECTION)
             .map(|fan| fan.split(' ').next().unwrap_or_default().to_owned());
-        if let Some(label) = pick(&self.units_select, cx) {
-            if let Some((key, _)) = model::WEATHER_UNITS.iter().find(|(_, l)| *l == label) {
+        if let Some(label) = pick(&self.units_select, cx)
+            && let Some((key, _)) = model::WEATHER_UNITS.iter().find(|(_, l)| *l == label) {
                 self.settings.weather_units = (*key).to_owned();
             }
-        }
-        if let Some(label) = pick(&self.language_select, cx) {
-            if let Some((key, _)) = model::WEATHER_LANGUAGES.iter().find(|(_, l)| *l == label) {
+        if let Some(label) = pick(&self.language_select, cx)
+            && let Some((key, _)) = model::WEATHER_LANGUAGES.iter().find(|(_, l)| *l == label) {
                 self.settings.weather_language = (*key).to_owned();
             }
-        }
     }
 
     fn collect_inputs(&mut self, cx: &mut Context<Self>) {
@@ -814,7 +811,7 @@ fn preview_size(ui_size: &str) -> (f32, f32) {
 }
 
 fn geocode(city: &str, api_key: &str, language: &str) -> anyhow::Result<Vec<CityResult>> {
-    let response: serde_json::Value = ureq::get("http://api.openweathermap.org/geo/1.0/direct")
+    let response: serde_json::Value = ureq::get("https://api.openweathermap.org/geo/1.0/direct")
         .query("q", city)
         .query("limit", "10")
         .query("appid", api_key)

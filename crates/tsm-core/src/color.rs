@@ -26,15 +26,14 @@ pub fn parse_color(value: &Value) -> Result<Rgb> {
 
 pub fn parse_color_str(text: &str) -> Result<Rgb> {
     let parts: Vec<&str> = text.split(',').collect();
-    if parts.len() == 3 {
-        if let (Ok(r), Ok(g), Ok(b)) = (
+    if parts.len() == 3
+        && let (Ok(r), Ok(g), Ok(b)) = (
             parts[0].trim().parse::<i64>(),
             parts[1].trim().parse::<i64>(),
             parts[2].trim().parse::<i64>(),
         ) {
             return Ok((clamp(r), clamp(g), clamp(b)));
         }
-    }
     parse_css_color(text.trim()).with_context(|| format!("Unknown color '{text}'"))
 }
 

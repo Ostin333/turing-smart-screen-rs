@@ -10,7 +10,7 @@ use tracing_subscriber::prelude::*;
 use tracing_subscriber::{fmt, EnvFilter};
 
 pub fn init() -> Option<WorkerGuard> {
-    let filter = EnvFilter::try_from_env("TSM_LOG").unwrap_or_else(|_| EnvFilter::new("debug"));
+    let filter = EnvFilter::try_from_env("TSM_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
     let timer = ChronoLocal::new("%d.%m.%Y %H:%M:%S".into());
     let console = fmt::layer().with_timer(timer.clone()).with_target(false);
 

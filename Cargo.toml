@@ -12,3 +12,9 @@ publish = false
 lto = "thin"
 codegen-units = 4
 strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

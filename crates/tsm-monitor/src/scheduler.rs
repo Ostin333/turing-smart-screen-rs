@@ -122,6 +122,19 @@ impl Monitor {
         }
     }
 
+    pub fn run_enabled_jobs_once(
+        lcd: Arc<Mutex<Lcd>>,
+        config: Arc<AppConfig>,
+        theme: Arc<Theme>,
+        sensors: Arc<dyn Sensors>,
+    ) {
+        let context = new_context(lcd, config, &theme, sensors);
+        let mut jobs = build_jobs(theme.stats(), true);
+        for job in jobs.iter_mut().filter(|job| job.interval_seconds() > 0.0) {
+            run_job_once(job.as_mut(), &context);
+        }
+    }
+
     pub fn screen(&self) -> &Screen {
         &self.context.screen
     }

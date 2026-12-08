@@ -321,6 +321,7 @@ impl RenderOnce for InfoBar {
         };
         h_flex()
             .w_full()
+            .min_w_0()
             .items_start()
             .gap(px(spacing::M))
             .px(px(spacing::L))
@@ -332,6 +333,8 @@ impl RenderOnce for InfoBar {
             .child(div().pt(px(2.)).child(Icon::new(icon).with_size(px(16.)).text_color(hsla(icon_color))))
             .child(
                 h_flex()
+                    .flex_1()
+                    .min_w_0()
                     .flex_wrap()
                     .gap_x(px(spacing::M))
                     .child(Text::body_strong(self.title))
@@ -465,7 +468,7 @@ impl RenderOnce for CommandBar {
             .bg(hsla(p.layer.over(p.window)))
             .border_t_1()
             .border_color(hsla(p.card_stroke))
-            .child(h_flex().flex_1().gap(px(spacing::M)).children(self.leading))
+            .child(h_flex().flex_1().min_w_0().gap(px(spacing::M)).children(self.leading))
             .children(self.trailing)
     }
 }

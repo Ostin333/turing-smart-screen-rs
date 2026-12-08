@@ -5,6 +5,7 @@ pub mod datetime_format;
 pub mod display;
 pub mod format;
 pub mod history;
+pub mod preview;
 mod locale_patterns;
 pub mod scheduler;
 pub mod screen;

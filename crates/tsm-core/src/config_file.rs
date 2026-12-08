@@ -12,7 +12,7 @@ impl ConfigFile {
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
             .with_context(|| format!("Cannot read configuration file {}", path.display()))?;
-        Ok(Self { text })
+        Ok(Self { text: text.trim_start_matches('\u{feff}').to_owned() })
     }
 
     pub fn from_text(text: impl Into<String>) -> Self {

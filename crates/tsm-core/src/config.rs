@@ -113,7 +113,7 @@ impl AppConfig {
     }
 
     pub fn parse(text: &str) -> Result<Self> {
-        serde_yaml_ng::from_str(text).context("Invalid configuration file")
+        serde_yaml_ng::from_str(text.trim_start_matches('\u{feff}')).context("Invalid configuration file")
     }
 
     pub fn load_default() -> Result<Self> {

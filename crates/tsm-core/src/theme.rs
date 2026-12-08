@@ -133,7 +133,7 @@ pub fn display_size_pixels(size: &str) -> Option<(u32, u32)> {
 fn read_yaml(path: &Path) -> Result<Value> {
     let text = std::fs::read_to_string(path)
         .with_context(|| format!("Theme file not found: {}", path.display()))?;
-    serde_yaml_ng::from_str(&text).with_context(|| format!("Theme file contains errors: {}", path.display()))
+    serde_yaml_ng::from_str(text.trim_start_matches('\u{feff}')).with_context(|| format!("Theme file contains errors: {}", path.display()))
 }
 
 pub fn copy_default(defaults: &Value, target: &mut Value) {

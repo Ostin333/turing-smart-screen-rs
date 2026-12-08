@@ -8,14 +8,12 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$name = "TuringSystemMonitor-$Version-windows-x64"
+$name = "TuringSystemMonitor-$Version-portable"
 $staging = Join-Path $OutDir $name
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 New-Item -ItemType Directory $staging | Out-Null
 
-foreach ($exe in "main.exe", "configure.exe", "theme-editor.exe") {
-    Copy-Item (Join-Path $BuildDir $exe) $staging
-}
+Copy-Item (Join-Path $BuildDir "TuringSystemMonitor.exe") $staging
 Copy-Item config.yaml, LICENSE, README.md $staging
 Copy-Item res (Join-Path $staging "res") -Recurse
 Copy-Item external (Join-Path $staging "external") -Recurse

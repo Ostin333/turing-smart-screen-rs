@@ -10,13 +10,30 @@ The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format a
 
 *The `tm-landscape` theme with live data. It uses a pure black background to limit burn-in, and shows disk read and write speeds in real time.*
 
-## Apps
+## Install
 
-| App | What it does |
+1. Open the [Releases](https://github.com/Ostin333/turing-smart-screen-rs/releases) page and download `TuringSystemMonitor-Setup-<version>.exe`.
+2. Run it. It installs for your user only, so it does not need administrator rights. Keep **Create a desktop shortcut** ticked if you want an icon on the desktop.
+3. At the end the settings window opens. Pick your screen model and theme, then press **Save and run**.
+4. To start the monitor with Windows, turn on **Start automatically when I sign in** on the Startup page.
+
+The app then lives in the tray, next to the clock. Right-click its icon to open **Settings**, the **Theme editor**, or **Exit**.
+
+To update, run the setup of a newer version. Your settings are kept. To remove the app, use **Settings → Apps → Installed apps** in Windows.
+
+CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) driver. Without them the monitor still runs and shows everything else.
+
+If you prefer not to install anything, download `TuringSystemMonitor-<version>-portable.zip` instead, unpack it anywhere and run `TuringSystemMonitor.exe`.
+
+## One app, three windows
+
+Everything is in a single `TuringSystemMonitor.exe`:
+
+| How you open it | What you get |
 | --- | --- |
-| `main.exe` | The system monitor. It runs in the background, shows a tray icon and draws the theme on the screen. |
-| `configure.exe` | Settings window: screen model, theme, sensors, weather, ping and startup. |
-| `theme-editor.exe` | Live preview of a theme. It reloads each time `theme.yaml` is saved. |
+| **Turing System Monitor** shortcut, or `TuringSystemMonitor.exe` | The monitor: draws the theme on the screen and shows a tray icon. If it is already running, the settings window opens instead. |
+| **Turing System Monitor settings** shortcut, tray menu **Settings**, or `--settings` | Screen model, theme, sensors, weather, ping and startup. Closing it without saving leaves the monitor as it was. |
+| **Turing System Monitor theme editor** shortcut, tray menu **Theme editor**, or `--theme-editor [theme]` | Live preview of a theme. It reloads each time `theme.yaml` is saved. |
 
 ![Configuration window](docs/screenshots/configure.png)
 
@@ -66,16 +83,6 @@ STATS:
 
 The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used when `AUTOSCALE` is off.
 
-## Download
-
-Ready-to-run builds for Windows are on the [Releases](https://github.com/Ostin333/turing-smart-screen-rs/releases) page.
-
-1. Download `TuringSystemMonitor-<version>-windows-x64.zip` and unpack it to a folder of your choice.
-2. Run `configure.exe`, pick your screen model and theme, then press **Save and run**.
-3. To start it with Windows, turn on **Start automatically when I sign in** on the Startup page.
-
-CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) driver. Without them the monitor still runs and shows everything else.
-
 ## Build
 
 Install [Rust](https://rustup.rs/) and the Visual Studio Build Tools with the C++ workload, then:
@@ -85,24 +92,27 @@ cargo build --release
 cargo test --workspace
 ```
 
-The executables are in `target/release`. To get the same zip as a release:
+The app is `target/release/TuringSystemMonitor.exe`.
+
+To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`), then:
 
 ```powershell
-./scripts/package.ps1 -Version v0.1.0
+./scripts/build-installer.ps1 -Version 0.2.0
+./scripts/package.ps1 -Version 0.2.0
 ```
 
-The zip is written to `dist/`.
+Both files are written to `dist/`: the setup and the portable zip.
 
 ## Publishing a release
 
-Push a version tag. GitHub Actions then tests, builds and packages the app, and attaches the zip to a new release:
+Push a version tag. GitHub Actions then tests and builds the app, and attaches the setup and the portable zip to a new release:
 
 ```powershell
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-The same workflow can be started by hand from the Actions tab. That run stores the zip as a build artifact and does not create a release.
+The same workflow can be started by hand from the Actions tab. That run stores both files as a build artifact and does not create a release.
 
 ## Layout
 
@@ -111,10 +121,13 @@ The same workflow can be started by hand from the Actions tab. That run stores t
 - `crates/tsm-sensors`: hardware sensors (native, LibreHardwareMonitor, stub)
 - `crates/tsm-monitor`: stats rendering and scheduling
 - `crates/tsm-ui`: Windows 11 (Fluent) design system on top of gpui-kit
-- `apps/tsm-main`: system monitor (`main`)
-- `apps/tsm-configure`: settings window (`configure`)
-- `apps/tsm-theme-editor`: theme editor (`theme-editor`)
-- `scripts/package.ps1`: packs the release zip
+- `apps/tsm-app`: the single `TuringSystemMonitor.exe`, which picks the mode from its arguments
+- `apps/tsm-main`: system monitor and tray icon
+- `apps/tsm-configure`: settings window
+- `apps/tsm-theme-editor`: theme editor
+- `installer/`: Inno Setup script and the helper that stops a running monitor during setup
+- `scripts/build-installer.ps1`: builds the setup
+- `scripts/package.ps1`: packs the portable zip
 - `.github/workflows/release.yml`: builds and publishes releases
 
 ## License

@@ -1,0 +1,168 @@
+#ifndef AppVersion
+  #define AppVersion "0.0.0-dev"
+#endif
+#ifndef BuildDir
+  #define BuildDir "..\target\release"
+#endif
+
+#define AppName "Turing System Monitor"
+#define TaskName "TuringSystemMonitor"
+#define AppExe "TuringSystemMonitor.exe"
+
+[Setup]
+AppId={{6C3F1E52-7B4A-4E7C-9D21-5A8F0B2C7E91}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=Ostin333
+AppPublisherURL=https://github.com/Ostin333/turing-smart-screen-rs
+AppSupportURL=https://github.com/Ostin333/turing-smart-screen-rs/issues
+AppUpdatesURL=https://github.com/Ostin333/turing-smart-screen-rs/releases
+DefaultDirName={localappdata}\Programs\{#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=..\dist
+OutputBaseFilename=TuringSystemMonitor-Setup-{#AppVersion}
+SetupIconFile=..\res\icons\monitor-icon-17865\icon.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+CloseApplications=no
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+
+[CustomMessages]
+english.SettingsShortcut={#AppName} settings
+english.EditorShortcut={#AppName} theme editor
+english.OpenSettings=Open the settings to choose your screen and theme
+ukrainian.SettingsShortcut=Налаштування {#AppName}
+ukrainian.EditorShortcut=Редактор тем {#AppName}
+ukrainian.OpenSettings=Відкрити налаштування, щоб вибрати екран і тему
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[Files]
+Source: "{#BuildDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "stop-monitor.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\config.yaml"; DestDir: "{app}"; Flags: onlyifdoesntexist
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\res\*"; DestDir: "{app}\res"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\external\*"; DestDir: "{app}\external"; Flags: recursesubdirs createallsubdirs
+
+[InstallDelete]
+Type: files; Name: "{app}\main.exe"
+Type: files; Name: "{app}\configure.exe"
+Type: files; Name: "{app}\theme-editor.exe"
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{autoprograms}\{cm:SettingsShortcut}"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"; WorkingDir: "{app}"
+Name: "{autoprograms}\{cm:EditorShortcut}"; Filename: "{app}\{#AppExe}"; Parameters: "--theme-editor"; WorkingDir: "{app}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppExe}"; Parameters: "--settings"; Description: "{cm:OpenSettings}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: files; Name: "{app}\log.log"
+Type: files; Name: "{app}\log.log.1"
+Type: files; Name: "{app}\screencap.png"
+Type: filesandordirs; Name: "{app}\tmp"
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "{#TaskName}"; Flags: uninsdeletevalue dontcreatekey
+
+[Code]
+var
+  MonitorWasRunning: Boolean;
+
+function PowerShellExe(): String;
+begin
+  Result := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+end;
+
+function StopScriptParams(const Script, Extra: String): String;
+begin
+  Result := '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + Script + '" -Folder "' +
+    ExpandConstant('{app}') + '"' + Extra;
+end;
+
+function RunStopScript(const Script, Extra: String): Integer;
+var
+  Code: Integer;
+begin
+  if not Exec(PowerShellExe(), StopScriptParams(Script, Extra), '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := -1;
+  Result := Code;
+end;
+
+function StartupTaskExists(): Boolean;
+var
+  Code: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\schtasks.exe'), '/Query /TN {#TaskName}', '', SW_HIDE,
+    ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Script: String;
+begin
+  Result := '';
+  ExtractTemporaryFile('stop-monitor.ps1');
+  Script := ExpandConstant('{tmp}\stop-monitor.ps1');
+  MonitorWasRunning := RunStopScript(Script, ' -Check') = 0;
+  if MonitorWasRunning and (RunStopScript(Script, '') <> 0) then
+    Result := 'Close {#AppName} from its tray icon menu, then run the setup again.';
+end;
+
+procedure PointStartupTaskToApp();
+var
+  Code: Integer;
+begin
+  ShellExec('runas', PowerShellExe(), StopScriptParams(ExpandConstant('{app}\stop-monitor.ps1'), ' -RetargetTask'),
+    '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+function StartupTaskUsesOldLayout(): Boolean;
+begin
+  Result := StartupTaskExists() and FileExists(ExpandConstant('{app}\stop-monitor.ps1')) and
+    (RunStopScript(ExpandConstant('{app}\stop-monitor.ps1'), ' -CheckTask') = 0);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Code: Integer;
+begin
+  if CurStep <> ssPostInstall then
+    exit;
+  if StartupTaskUsesOldLayout() then
+    PointStartupTaskToApp();
+  if MonitorWasRunning then
+  begin
+    if StartupTaskExists() then
+      Exec(ExpandConstant('{sys}\schtasks.exe'), '/Run /TN {#TaskName}', '', SW_HIDE, ewWaitUntilTerminated, Code)
+    else
+      Exec(ExpandConstant('{app}\{#AppExe}'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, Code);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if CurUninstallStep <> usUninstall then
+    exit;
+  RunStopScript(ExpandConstant('{app}\stop-monitor.ps1'), '');
+  if StartupTaskExists() then
+    ShellExec('runas', ExpandConstant('{sys}\schtasks.exe'), '/Delete /TN {#TaskName} /F', '', SW_HIDE,
+      ewWaitUntilTerminated, Code);
+end;

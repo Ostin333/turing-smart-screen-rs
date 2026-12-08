@@ -16,3 +16,7 @@ Debug and release builds of this workspace take about 5 GB together. Separate bu
 - Scratch files, test copies of the installed app, screenshots and simulated-screen captures go to the session scratchpad or the system temp folder, never into the repository.
 - Delete test copies and large temporary files when the task is done.
 - Commit only source, themes, fonts, and the images the README uses (`docs/screenshots/`). Keep screenshots under 500 KB each.
+
+## Commits
+
+- Do not add `Co-Authored-By` or any other Claude attribution lines to commit messages or pull request descriptions.

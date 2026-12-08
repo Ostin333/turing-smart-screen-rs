@@ -18,10 +18,11 @@ use crate::commands::{self, Command};
 pub(crate) fn handle_commands(app: &Arc<App>) -> bool {
     for command in commands::drain() {
         match command {
-            Command::Configure => match app.launch_configure() {
-                Ok(()) => return true,
-                Err(error) => tracing::error!("{error:#}"),
-            },
+            Command::Configure => {
+                if let Err(error) = app.launch_configure() {
+                    tracing::error!("{error:#}");
+                }
+            }
             Command::Exit => return true,
         }
     }

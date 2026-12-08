@@ -103,6 +103,30 @@ fn shared(items: impl IntoIterator<Item = impl Into<SharedString>>) -> Vec<Share
     items.into_iter().map(Into::into).collect()
 }
 
+fn load_config_file(path: &std::path::Path) -> anyhow::Result<ConfigFile> {
+    match ConfigFile::load(path) {
+        Err(error)
+            if error
+                .root_cause()
+                .downcast_ref::<std::io::Error>()
+                .is_some_and(|io| io.kind() == std::io::ErrorKind::NotFound) =>
+        {
+            Ok(ConfigFile::from_text(DEFAULT_CONFIG))
+        }
+        other => other,
+    }
+}
+
+fn with_saved_choice(items: impl Iterator<Item = String>, saved: Option<&str>) -> Vec<String> {
+    let mut items: Vec<String> = items.collect();
+    if let Some(saved) = saved.filter(|saved| !saved.is_empty())
+        && !items.iter().any(|item| item == saved)
+    {
+        items.push(saved.to_owned());
+    }
+    items
+}
+
 fn select(
     items: Vec<SharedString>,
     selected: &str,
@@ -140,7 +164,7 @@ impl ConfigureWindow {
         let model_select = select(shared(model::MODELS), &settings.model, window, cx);
         let size_select = select(shared(model::sizes_for_model(&settings.model)), &settings.size, window, cx);
         let com_select = select(
-            shared(com_ports),
+            shared(with_saved_choice(com_ports, settings.com_port.as_deref())),
             settings.com_port.as_deref().unwrap_or(AUTOMATIC_DETECTION),
             window,
             cx,
@@ -159,9 +183,19 @@ impl ConfigureWindow {
             window,
             cx,
         );
-        let ethernet_select =
-            select(shared(interfaces.clone()), settings.ethernet.as_deref().unwrap_or(NONE), window, cx);
-        let wifi_select = select(shared(interfaces), settings.wifi.as_deref().unwrap_or(NONE), window, cx);
+        let interfaces: Vec<String> = interfaces.collect();
+        let ethernet_select = select(
+            shared(with_saved_choice(interfaces.iter().cloned(), settings.ethernet.as_deref())),
+            settings.ethernet.as_deref().unwrap_or(NONE),
+            window,
+            cx,
+        );
+        let wifi_select = select(
+            shared(with_saved_choice(interfaces.into_iter(), settings.wifi.as_deref())),
+            settings.wifi.as_deref().unwrap_or(NONE),
+            window,
+            cx,
+        );
         let fan_select = select(shared(fan_choices()), settings.cpu_fan.as_deref().unwrap_or(AUTOMATIC_DETECTION), window, cx);
         let units_select = select(
             shared(model::WEATHER_UNITS.iter().map(|(_, label)| *label)),
@@ -348,9 +382,13 @@ impl ConfigureWindow {
         self.collect_selects(cx);
         self.collect_inputs(cx);
         let path = paths::config_file();
-        let result = ConfigFile::load(&path)
-            .or_else(|_| Ok::<_, anyhow::Error>(ConfigFile::from_text(DEFAULT_CONFIG)))
+        let mut rebuilt = false;
+        let result = load_config_file(&path)
             .and_then(|mut file| {
+                if self.settings.write_to(&mut file).is_err() && AppConfig::parse(file.text()).is_err() {
+                    rebuilt = true;
+                    file = ConfigFile::from_text(DEFAULT_CONFIG);
+                }
                 self.settings.write_to(&mut file)?;
                 file.save(&path)
             })
@@ -359,7 +397,12 @@ impl ConfigureWindow {
             });
         match result {
             Ok(()) => {
-                self.status = Some((Severity::Success, "Settings saved".into()));
+                let message = if rebuilt {
+                    "Settings saved. config.yaml was damaged, so it was rebuilt from defaults with these settings"
+                } else {
+                    "Settings saved"
+                };
+                self.status = Some((Severity::Success, message.into()));
                 true
             }
             Err(error) => {

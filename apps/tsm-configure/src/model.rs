@@ -264,7 +264,7 @@ impl Settings {
             anyhow::bail!("Longitude must be a number between -180 and 180");
         }
         file.set_bare("config", "COM_PORT", quoted(self.com_port.as_deref().unwrap_or("AUTO")));
-        file.set_bare("config", "THEME", &self.theme);
+        file.set_str("config", "THEME", &self.theme);
         file.set_bare("config", "HW_SENSORS", self.hw_sensors.as_config_str());
         file.set_str("config", "ETH", self.ethernet.as_deref().unwrap_or(""));
         file.set_str("config", "WLO", self.wifi.as_deref().unwrap_or(""));

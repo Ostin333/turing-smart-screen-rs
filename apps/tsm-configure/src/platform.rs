@@ -59,11 +59,28 @@ pub fn stop_running_monitor() {
     if elevated_task::exists() {
         elevated_task::end();
     }
-    let monitor = monitor_executable();
-    let monitor = monitor.canonicalize().unwrap_or(monitor);
-    let Ok(mut system) = System::new_with_specifics(RefreshKind::nothing()) else {
+    let Some(mut system) = process_snapshot() else {
         return;
     };
+    let running = running_monitors(&system);
+    for pid in &running {
+        if let Some(process) = system.process(*pid) {
+            process.kill();
+        }
+    }
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !running.is_empty() && Instant::now() < deadline {
+        system.refresh_processes(ProcessesToUpdate::Some(&running), true);
+        if running.iter().all(|pid| system.process(*pid).is_none()) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+fn process_snapshot() -> Option<System> {
+    let mut system = System::new_with_specifics(RefreshKind::nothing()).ok()?;
     system.refresh_processes_specifics(
         ProcessesToUpdate::All,
         true,
@@ -71,8 +88,14 @@ pub fn stop_running_monitor() {
             .with_exe(sysinfo::UpdateKind::Always)
             .with_cmd(sysinfo::UpdateKind::Always),
     );
+    Some(system)
+}
+
+fn running_monitors(system: &System) -> Vec<sysinfo::Pid> {
+    let monitor = monitor_executable();
+    let monitor = monitor.canonicalize().unwrap_or(monitor);
     let own_pid = sysinfo::get_current_pid().ok();
-    let running: Vec<sysinfo::Pid> = system
+    system
         .processes()
         .iter()
         .filter(|(pid, _)| Some(**pid) != own_pid)
@@ -83,19 +106,25 @@ pub fn stop_running_monitor() {
                 .map(|exe| exe.canonicalize().unwrap_or_else(|_| exe.to_path_buf()) == monitor)
                 .unwrap_or(false)
         })
-        .map(|(pid, process)| {
-            process.kill();
-            *pid
-        })
-        .collect();
+        .map(|(pid, _)| *pid)
+        .collect()
+}
 
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while !running.is_empty() && Instant::now() < deadline {
-        system.refresh_processes(ProcessesToUpdate::Some(&running), true);
-        if running.iter().all(|pid| system.process(*pid).is_none()) {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(100));
+pub fn start_monitor_if_stopped() {
+    let Some(system) = process_snapshot() else {
+        return;
+    };
+    if !running_monitors(&system).is_empty() {
+        return;
+    }
+    let started = if elevated_task::exists() {
+        elevated_task::run()
+    } else {
+        tsm_core::launch::spawn(tsm_core::launch::Mode::Monitor)
+    };
+    match started {
+        Ok(()) => tracing::info!("Started the system monitor"),
+        Err(error) => tracing::warn!("{error:#}"),
     }
 }
 

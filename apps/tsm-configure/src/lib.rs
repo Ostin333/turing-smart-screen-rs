@@ -9,6 +9,7 @@ use gpui_kit::{px, size, AppContext as _, Bounds, TaskExt as _, TitlebarOptions,
 pub fn run_settings() {
     let _log_guard = tsm_core::logging::init();
     let initial_page = initial_page_from_args();
+    std::thread::spawn(platform::start_monitor_if_stopped);
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(move |cx| {
         gpui_kit::init(cx);
         tsm_ui::install(cx);

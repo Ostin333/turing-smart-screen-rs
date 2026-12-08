@@ -8457,6 +8457,7 @@ dependencies = [
  "serde_yaml_ng",
  "serialport",
  "sysinfo 0.40.5",
+ "tracing",
  "tsm-core",
  "tsm-sensors",
  "tsm-ui",

@@ -20,6 +20,7 @@ AppSupportURL=https://github.com/Ostin333/turing-smart-screen-rs/issues
 AppUpdatesURL=https://github.com/Ostin333/turing-smart-screen-rs/releases
 DefaultDirName={localappdata}\Programs\{#AppName}
 DisableProgramGroupPage=yes
+DisableDirPage=auto
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -38,15 +39,16 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 
 [CustomMessages]
-english.SettingsShortcut={#AppName} settings
-english.EditorShortcut={#AppName} theme editor
-english.OpenSettings=Open the settings to choose your screen and theme
-ukrainian.SettingsShortcut=Налаштування {#AppName}
-ukrainian.EditorShortcut=Редактор тем {#AppName}
-ukrainian.OpenSettings=Відкрити налаштування, щоб вибрати екран і тему
+english.StartMenuIcon=Create a Start menu shortcut
+english.OpenSettings=Open {#AppName} to choose your screen and theme
+english.FolderNotWritable={#AppName} keeps its settings next to the program, so it needs a folder you can write to without administrator rights.%n%nChoose a folder in your user profile, for example the suggested one.
+ukrainian.StartMenuIcon=Створити ярлик у меню «Пуск»
+ukrainian.OpenSettings=Відкрити {#AppName}, щоб вибрати екран і тему
+ukrainian.FolderNotWritable={#AppName} зберігає налаштування поруч із програмою, тому потрібна папка, у яку можна писати без прав адміністратора.%n%nОберіть папку у своєму профілі, наприклад запропоновану.
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startmenuicon"; Description: "{cm:StartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#BuildDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -61,12 +63,16 @@ Source: "..\external\*"; DestDir: "{app}\external"; Flags: recursesubdirs create
 Type: files; Name: "{app}\main.exe"
 Type: files; Name: "{app}\configure.exe"
 Type: files; Name: "{app}\theme-editor.exe"
+Type: files; Name: "{autoprograms}\{#AppName}.lnk"
+Type: files; Name: "{autodesktop}\{#AppName}.lnk"
+Type: files; Name: "{autoprograms}\{#AppName} settings.lnk"
+Type: files; Name: "{autoprograms}\{#AppName} theme editor.lnk"
+Type: files; Name: "{autoprograms}\Налаштування {#AppName}.lnk"
+Type: files; Name: "{autoprograms}\Редактор тем {#AppName}.lnk"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
-Name: "{autoprograms}\{cm:SettingsShortcut}"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"; WorkingDir: "{app}"
-Name: "{autoprograms}\{cm:EditorShortcut}"; Filename: "{app}\{#AppExe}"; Parameters: "--theme-editor"; WorkingDir: "{app}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"; WorkingDir: "{app}"; Tasks: startmenuicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Parameters: "--settings"; Description: "{cm:OpenSettings}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
@@ -83,6 +89,44 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 [Code]
 var
   MonitorWasRunning: Boolean;
+
+function NearestExistingFolder(Folder: String): String;
+begin
+  Result := RemoveBackslashUnlessRoot(Folder);
+  while (Result <> '') and not DirExists(Result) do
+  begin
+    if Result = ExtractFileDir(Result) then
+      Result := ''
+    else
+      Result := ExtractFileDir(Result);
+  end;
+end;
+
+function CanWriteTo(Folder: String): Boolean;
+var
+  Probe: String;
+begin
+  Folder := NearestExistingFolder(Folder);
+  Result := False;
+  if Folder = '' then
+    exit;
+  Probe := AddBackslash(Folder) + 'tsm-write-test-' + IntToStr(Random(1000000)) + '.tmp';
+  if SaveStringToFile(Probe, 'test', False) then
+  begin
+    DeleteFile(Probe);
+    Result := True;
+  end;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpSelectDir) and not CanWriteTo(WizardDirValue()) then
+  begin
+    MsgBox(CustomMessage('FolderNotWritable'), mbError, MB_OK);
+    Result := False;
+  end;
+end;
 
 function PowerShellExe(): String;
 begin

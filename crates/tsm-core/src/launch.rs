@@ -52,12 +52,17 @@ pub fn executable_file_name() -> String {
 }
 
 pub fn spawn(mode: Mode) -> Result<()> {
+    spawn_with(mode, &[])
+}
+
+pub fn spawn_with(mode: Mode, arguments: &[&str]) -> Result<()> {
     let executable = app_executable();
     let mut command = Command::new(&executable);
     command.current_dir(crate::paths::program_dir());
     if let Some(flag) = mode.flag() {
         command.arg(flag);
     }
+    command.args(arguments);
     command
         .spawn()
         .with_context(|| format!("Cannot start {}", executable.display()))?;

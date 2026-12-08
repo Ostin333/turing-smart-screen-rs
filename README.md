@@ -13,8 +13,8 @@ The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format a
 ## Install
 
 1. Open the [Releases](https://github.com/Ostin333/turing-smart-screen-rs/releases) page and download `TuringSystemMonitor-Setup-<version>.exe`.
-2. Run it. It installs for your user only, so it does not need administrator rights. Keep **Create a desktop shortcut** ticked if you want an icon on the desktop.
-3. At the end the settings window opens. Pick your screen model and theme, then press **Save and run**.
+2. Run it. Choose where to install it (by default a folder in your user profile, so no administrator rights are needed) and tick whether you want a shortcut in the Start menu and on the desktop.
+3. At the end the app opens. Pick your screen model and theme, then press **Save and run**.
 4. To start the monitor with Windows, turn on **Start automatically when I sign in** on the Startup page.
 
 The app then lives in the tray, next to the clock. Right-click its icon to open **Settings**, the **Theme editor**, or **Exit**.
@@ -25,15 +25,15 @@ CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) 
 
 If you prefer not to install anything, download `TuringSystemMonitor-<version>-portable.zip` instead, unpack it anywhere and run `TuringSystemMonitor.exe`.
 
-## One app, three windows
+## One app
 
-Everything is in a single `TuringSystemMonitor.exe`:
+Everything is in a single `TuringSystemMonitor.exe` with a single **Turing System Monitor** shortcut.
 
-| How you open it | What you get |
-| --- | --- |
-| **Turing System Monitor** shortcut, or `TuringSystemMonitor.exe` | The monitor: draws the theme on the screen and shows a tray icon. If it is already running, the settings window opens instead. |
-| **Turing System Monitor settings** shortcut, tray menu **Settings**, or `--settings` | Screen model, theme, sensors, weather, ping and startup. Closing it without saving leaves the monitor as it was. |
-| **Turing System Monitor theme editor** shortcut, tray menu **Theme editor**, or `--theme-editor [theme]` | Live preview of a theme. It reloads each time `theme.yaml` is saved. |
+- **Opening the app** shows the settings window: screen model, theme, sensors, weather, ping and startup. If the monitor is not running yet, it starts too. Closing the window without saving leaves the monitor as it was.
+- **The monitor** keeps running in the background with an icon in the tray. Right-click it for **Settings**, **Theme editor** and **Exit**.
+- **The theme editor** shows a live preview of a theme and reloads each time `theme.yaml` is saved. Open it from the tray menu or with **Open theme editor** on the Theme page of the settings.
+
+For scripts: `TuringSystemMonitor.exe` alone runs the monitor (or opens the settings if it already runs), `--settings` opens the settings and `--theme-editor [theme]` opens the theme editor.
 
 ![Configuration window](docs/screenshots/configure.png)
 
@@ -97,8 +97,8 @@ The app is `target/release/TuringSystemMonitor.exe`.
 To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`), then:
 
 ```powershell
-./scripts/build-installer.ps1 -Version 0.2.0
-./scripts/package.ps1 -Version 0.2.0
+./scripts/build-installer.ps1 -Version 0.1.0
+./scripts/package.ps1 -Version 0.1.0
 ```
 
 Both files are written to `dist/`: the setup and the portable zip.
@@ -108,8 +108,8 @@ Both files are written to `dist/`: the setup and the portable zip.
 Push a version tag. GitHub Actions then tests and builds the app, and attaches the setup and the portable zip to a new release:
 
 ```powershell
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
 The same workflow can be started by hand from the Actions tab. That run stores both files as a build artifact and does not create a release.

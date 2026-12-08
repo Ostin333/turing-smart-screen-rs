@@ -571,6 +571,18 @@ impl ConfigureWindow {
                             ),
                     )
                     .child(
+                        SettingsCard::new("theme-editor", "Open theme editor")
+                            .icon(IconName::Palette)
+                            .description("Preview the selected theme live while you edit its theme.yaml")
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                let theme = this.settings.theme.clone();
+                                if let Err(error) = tsm_core::launch::spawn_with(tsm_core::launch::Mode::ThemeEditor, &[&theme]) {
+                                    this.status = Some((Severity::Error, format!("{error:#}").into()));
+                                    cx.notify();
+                                }
+                            })),
+                    )
+                    .child(
                         SettingsCard::new("themes-folder", "Open themes folder")
                             .icon(IconName::FolderOpen)
                             .description("Add your own themes or edit existing ones")

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#[cfg(windows)]
+pub mod lhm;
 mod loadavg;
 mod native;
 mod platform;
@@ -77,14 +79,47 @@ pub fn create(kind: HwSensors) -> Box<dyn Sensors> {
     match kind {
         HwSensors::Stub => Box::new(RandomSensors),
         HwSensors::Static => Box::new(StaticSensors),
-        HwSensors::Lhm => {
+        HwSensors::Lhm => hardware_monitor_sensors(true),
+        HwSensors::Auto => hardware_monitor_sensors(false),
+        HwSensors::Python => Box::new(NativeSensors::new()),
+    }
+}
+
+#[cfg(windows)]
+fn hardware_monitor_sensors(requested: bool) -> Box<dyn Sensors> {
+    if !is_elevated() {
+        if requested {
             tracing::warn!(
-                "LibreHardwareMonitor sensors are not supported yet, using native sensors"
+                "LibreHardwareMonitor sensors need administrator rights, using native sensors without CPU temperature"
             );
+        }
+        return Box::new(NativeSensors::new());
+    }
+    match lhm::LhmSensors::start() {
+        Ok(sensors) => Box::new(sensors),
+        Err(error) => {
+            tracing::warn!("{error:#}, using native sensors");
             Box::new(NativeSensors::new())
         }
-        HwSensors::Auto | HwSensors::Python => Box::new(NativeSensors::new()),
     }
+}
+
+#[cfg(not(windows))]
+fn hardware_monitor_sensors(requested: bool) -> Box<dyn Sensors> {
+    if requested {
+        tracing::warn!("LibreHardwareMonitor sensors are only available on Windows, using native sensors");
+    }
+    Box::new(NativeSensors::new())
+}
+
+#[cfg(windows)]
+pub fn is_elevated() -> bool {
+    unsafe { windows::Win32::UI::Shell::IsUserAnAdmin().as_bool() }
+}
+
+#[cfg(not(windows))]
+pub fn is_elevated() -> bool {
+    false
 }
 
 pub fn list_fans() -> Vec<FanInfo> {

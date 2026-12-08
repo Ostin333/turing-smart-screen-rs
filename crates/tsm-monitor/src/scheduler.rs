@@ -44,8 +44,9 @@ fn worker_loop(mut job: Box<dyn StatJob>, context: Arc<StatsContext>, interval: 
     let lifecycle = Arc::clone(context.screen.lifecycle());
     while !lifecycle.is_stopping() {
         let next_run = Instant::now() + interval;
+        let seen_generation = lifecycle.refresh_generation();
         run_job_once(job.as_mut(), &context);
-        if !lifecycle.sleep_until(next_run) {
+        if !lifecycle.sleep_until_or_refresh(next_run, seen_generation) {
             break;
         }
     }
@@ -163,6 +164,7 @@ impl Monitor {
             tracing::error!("Cannot restore display after resume: {error:#}");
         }
         screen.lifecycle().set_suspended(false);
+        screen.lifecycle().request_refresh();
     }
 
     pub fn stop(&self) {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Instant;
 
@@ -12,6 +12,7 @@ use tsm_lcd::Lcd;
 pub struct Lifecycle {
     stopping: AtomicBool,
     suspended: AtomicBool,
+    refresh_generation: AtomicU64,
     gate: Mutex<()>,
     wake: Condvar,
 }
@@ -35,9 +36,23 @@ impl Lifecycle {
         self.wake.notify_all();
     }
 
+    pub fn refresh_generation(&self) -> u64 {
+        self.refresh_generation.load(Ordering::SeqCst)
+    }
+
+    pub fn request_refresh(&self) {
+        self.refresh_generation.fetch_add(1, Ordering::SeqCst);
+        let _gate = self.gate.lock().unwrap_or_else(|e| e.into_inner());
+        self.wake.notify_all();
+    }
+
     pub fn sleep_until(&self, deadline: Instant) -> bool {
+        self.sleep_until_or_refresh(deadline, self.refresh_generation())
+    }
+
+    pub fn sleep_until_or_refresh(&self, deadline: Instant, seen_generation: u64) -> bool {
         let mut gate = self.gate.lock().unwrap_or_else(|e| e.into_inner());
-        while !self.is_stopping() {
+        while !self.is_stopping() && self.refresh_generation() == seen_generation {
             let now = Instant::now();
             if now >= deadline {
                 break;

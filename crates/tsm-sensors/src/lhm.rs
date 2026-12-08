@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 
@@ -13,7 +14,9 @@ use crate::{GpuStats, NetStats, Sensors};
 
 const HELPER_SCRIPT: &str = include_str!("lhm_helper.ps1");
 const LIBRARY_FILE: &str = "LibreHardwareMonitorLib.dll";
-const UPDATE_INTERVAL_MS: u32 = 1000;
+const UPDATE_INTERVAL_MS: u32 = 2000;
+const HELPER_RESTART_MIN_DELAY: Duration = Duration::from_secs(5);
+const HELPER_RESTART_MAX_DELAY: Duration = Duration::from_secs(300);
 const CPU_FAN_MARKER: &str = "#2";
 
 #[derive(Debug, Clone, PartialEq)]
@@ -66,9 +69,39 @@ pub fn helper_directory() -> PathBuf {
 pub struct LhmSensors {
     native: NativeSensors,
     readings: Arc<Mutex<Vec<Reading>>>,
-    helper: Mutex<Child>,
-    _helper_lifetime: Option<KillOnCloseJob>,
+    helper: Arc<HelperProcess>,
     reported_temperature: AtomicBool,
+}
+
+struct HelperProcess {
+    directory: PathBuf,
+    child: Mutex<Option<Child>>,
+    stopping: AtomicBool,
+    job: Option<KillOnCloseJob>,
+}
+
+impl HelperProcess {
+    fn spawn(&self) -> Result<ChildStdout> {
+        let mut child = helper_command(&self.directory)
+            .spawn()
+            .context("Cannot start the LibreHardwareMonitor helper")?;
+        if let Some(job) = &self.job
+            && let Err(error) = job.add(&child)
+        {
+            tracing::warn!("Cannot tie the LibreHardwareMonitor helper to this process: {error:#}");
+        }
+        let stdout = child.stdout.take().context("LibreHardwareMonitor helper has no output");
+        *self.child.lock().unwrap_or_else(|e| e.into_inner()) = Some(child);
+        stdout
+    }
+
+    fn stop(&self) {
+        self.stopping.store(true, Ordering::SeqCst);
+        if let Some(mut child) = self.child.lock().unwrap_or_else(|e| e.into_inner()).take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
 }
 
 impl LhmSensors {
@@ -77,51 +110,45 @@ impl LhmSensors {
         if !directory.join(LIBRARY_FILE).is_file() {
             bail!("{LIBRARY_FILE} not found in {}", directory.display());
         }
-        let mut child = helper_command(&directory)
-            .spawn()
-            .context("Cannot start the LibreHardwareMonitor helper")?;
-        let helper_lifetime = KillOnCloseJob::assign(&child)
-            .map_err(|error| tracing::warn!("Cannot tie the LibreHardwareMonitor helper to this process: {error:#}"))
+        let job = KillOnCloseJob::new()
+            .map_err(|error| tracing::warn!("Cannot create a job object for the LibreHardwareMonitor helper: {error:#}"))
             .ok();
-        let stdout = child.stdout.take().context("LibreHardwareMonitor helper has no output")?;
+        let helper = Arc::new(HelperProcess {
+            directory,
+            child: Mutex::new(None),
+            stopping: AtomicBool::new(false),
+            job,
+        });
+        let stdout = helper.spawn()?;
         let readings = Arc::new(Mutex::new(Vec::new()));
-        let shared = Arc::clone(&readings);
+        let shared_readings = Arc::clone(&readings);
+        let supervised = Arc::clone(&helper);
         std::thread::Builder::new()
             .name("LHM_Reader".to_owned())
-            .spawn(move || read_helper_output(stdout, &shared))
+            .spawn(move || supervise_helper(stdout, &supervised, &shared_readings))
             .context("Cannot start the LibreHardwareMonitor reader")?;
-        tracing::info!("Using LibreHardwareMonitor sensors from {}", directory.display());
-        Ok(Self {
-            native: NativeSensors::new(),
-            readings,
-            helper: Mutex::new(child),
-            _helper_lifetime: helper_lifetime,
-            reported_temperature: AtomicBool::new(false),
-        })
+        tracing::info!("Using LibreHardwareMonitor sensors from {}", helper.directory.display());
+        Ok(Self { native: NativeSensors::new(), readings, helper, reported_temperature: AtomicBool::new(false) })
     }
 
-    fn snapshot(&self) -> Vec<Reading> {
-        self.readings.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    fn with_readings<T>(&self, read: impl FnOnce(&[Reading]) -> T) -> T {
+        read(&self.readings.lock().unwrap_or_else(|e| e.into_inner()))
     }
 }
 
 impl Drop for LhmSensors {
     fn drop(&mut self) {
-        let mut helper = self.helper.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = helper.kill();
-        let _ = helper.wait();
+        self.helper.stop();
     }
 }
-
 struct KillOnCloseJob(isize);
 
 impl KillOnCloseJob {
-    fn assign(child: &Child) -> Result<Self> {
-        use std::os::windows::io::AsRawHandle;
-        use windows::Win32::Foundation::{CloseHandle, HANDLE};
+    fn new() -> Result<Self> {
+        use windows::Win32::Foundation::CloseHandle;
         use windows::Win32::System::JobObjects::{
-            AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-            JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+            CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+            JobObjectExtendedLimitInformation, SetInformationJobObject,
         };
         let job = unsafe { CreateJobObjectW(None, windows::core::PCWSTR::null()) }.context("Cannot create a job object")?;
         let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
@@ -133,16 +160,22 @@ impl KillOnCloseJob {
                 std::ptr::from_ref(&limits).cast(),
                 std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
             )
-        }
-        .and_then(|()| unsafe { AssignProcessToJobObject(job, HANDLE(child.as_raw_handle())) });
+        };
         if let Err(error) = configured {
             let _ = unsafe { CloseHandle(job) };
             return Err(error).context("Cannot configure the job object");
         }
         Ok(Self(job.0 as isize))
     }
-}
 
+    fn add(&self, child: &Child) -> Result<()> {
+        use std::os::windows::io::AsRawHandle;
+        use windows::Win32::Foundation::HANDLE;
+        let job = HANDLE(self.0 as *mut std::ffi::c_void);
+        unsafe { windows::Win32::System::JobObjects::AssignProcessToJobObject(job, HANDLE(child.as_raw_handle())) }
+            .context("Cannot add the process to the job object")
+    }
+}
 impl Drop for KillOnCloseJob {
     fn drop(&mut self) {
         let handle = windows::Win32::Foundation::HANDLE(self.0 as *mut std::ffi::c_void);
@@ -169,6 +202,43 @@ fn helper_command(directory: &std::path::Path) -> Command {
     command
 }
 
+fn supervise_helper(mut stdout: ChildStdout, helper: &HelperProcess, readings: &Mutex<Vec<Reading>>) {
+    let mut restart_delay = HELPER_RESTART_MIN_DELAY;
+    loop {
+        let started = Instant::now();
+        read_helper_output(stdout, readings);
+        readings.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        if helper.stopping.load(Ordering::SeqCst) {
+            return;
+        }
+        if started.elapsed() > HELPER_RESTART_MAX_DELAY {
+            restart_delay = HELPER_RESTART_MIN_DELAY;
+        }
+        tracing::warn!(
+            "LibreHardwareMonitor helper stopped, restarting it in {}s",
+            restart_delay.as_secs()
+        );
+        std::thread::sleep(restart_delay);
+        restart_delay = (restart_delay * 2).min(HELPER_RESTART_MAX_DELAY);
+        loop {
+            if helper.stopping.load(Ordering::SeqCst) {
+                return;
+            }
+            match helper.spawn() {
+                Ok(new_stdout) => {
+                    stdout = new_stdout;
+                    break;
+                }
+                Err(error) => {
+                    tracing::warn!("{error:#}");
+                    std::thread::sleep(restart_delay);
+                    restart_delay = (restart_delay * 2).min(HELPER_RESTART_MAX_DELAY);
+                }
+            }
+        }
+    }
+}
+
 fn read_helper_output(stdout: ChildStdout, readings: &Mutex<Vec<Reading>>) {
     let mut batch = Vec::new();
     for line in BufReader::new(stdout).lines() {
@@ -179,10 +249,7 @@ fn read_helper_output(stdout: ChildStdout, readings: &Mutex<Vec<Reading>>) {
             other => batch.extend(parse_reading(other)),
         }
     }
-    tracing::warn!("LibreHardwareMonitor helper stopped, hardware sensor values are no longer updated");
-    readings.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
-
 fn encode_command(script: &str) -> String {
     let bytes: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
     base64_encode(&bytes)
@@ -220,7 +287,7 @@ impl Sensors for LhmSensors {
     }
 
     fn cpu_temperature(&self) -> f64 {
-        let temperature = cpu_temperature(&self.snapshot());
+        let temperature = self.with_readings(cpu_temperature);
         if temperature.is_nan() {
             return self.native.cpu_temperature();
         }
@@ -231,7 +298,7 @@ impl Sensors for LhmSensors {
     }
 
     fn cpu_fan_percent(&self, fan_name: &str) -> f64 {
-        let percent = cpu_fan_percent(&self.snapshot(), fan_name);
+        let percent = self.with_readings(|readings| cpu_fan_percent(readings, fan_name));
         if percent.is_nan() { self.native.cpu_fan_percent(fan_name) } else { percent }
     }
 

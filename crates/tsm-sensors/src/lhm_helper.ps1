@@ -17,6 +17,8 @@ function Add-Readings($hardware, $readings) {
     $hardware.Update()
     foreach ($sensor in $hardware.Sensors) {
         if ($null -eq $sensor.Value) { continue }
+        $type = [string]$sensor.SensorType
+        if ($type -ne 'Control' -and -not ($type -eq 'Temperature' -and [string]$hardware.HardwareType -eq 'Cpu')) { continue }
         $value = ([double]$sensor.Value).ToString('R', $invariant)
         [void]$readings.Add(('{0}|{1}|{2}|{3}|{4}' -f $hardware.HardwareType, $hardware.Name, $sensor.SensorType, $sensor.Name, $value))
     }

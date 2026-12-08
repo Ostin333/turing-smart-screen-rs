@@ -163,6 +163,7 @@ impl Monitor {
         if let Err(error) = outcome {
             tracing::error!("Cannot restore display after resume: {error:#}");
         }
+        screen.forget_drawn_elements();
         screen.lifecycle().set_suspended(false);
         screen.lifecycle().request_refresh();
     }

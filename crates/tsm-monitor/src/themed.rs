@@ -7,7 +7,7 @@ use tsm_core::theme::ValueExt;
 use tsm_lcd::{LineGraph, ProgressBar, RadialProgressBar, Text, TextBackground};
 
 use crate::format::{pad_left, trunc_int};
-use crate::screen::Screen;
+use crate::screen::{ElementSpot, Screen};
 
 const DEFAULT_TEXT_FONT: &str = "roboto-mono/RobotoMono-Regular.ttf";
 const DEFAULT_AXIS_FONT: &str = "roboto/Roboto-Black.ttf";
@@ -71,7 +71,8 @@ impl Screen {
             return;
         };
         let text = text_from_theme(self.theme(), data, formatted_value(data, value, min_size, unit));
-        self.draw(|lcd| lcd.display_text(&text));
+        let spot = ElementSpot { kind: "text", x: text.x, y: text.y };
+        self.draw_if_changed(spot, &text, |lcd, text| lcd.display_text(text));
     }
 
     pub fn display_themed_percent_value(&self, data: &Value, value: f64) {
@@ -99,7 +100,8 @@ impl Screen {
             background: background(self.theme(), data, (255, 255, 255)),
             reverse_direction: data["REVERSE_DIRECTION"].bool_or(false),
         };
-        self.draw(|lcd| lcd.display_progress_bar(&bar));
+        let spot = ElementSpot { kind: "progress_bar", x: bar.x, y: bar.y };
+        self.draw_if_changed(spot, &bar, |lcd, bar| lcd.display_progress_bar(bar));
     }
 
     pub fn display_themed_radial_bar(
@@ -154,7 +156,8 @@ impl Screen {
             draw_bar_background: data["DRAW_BAR_BACKGROUND"].bool_or(false),
             bar_decoration: data["BAR_DECORATION"].str_or("").to_owned(),
         };
-        self.draw(|lcd| lcd.display_radial_progress_bar(&bar));
+        let spot = ElementSpot { kind: "radial_bar", x: bar.xc, y: bar.yc };
+        self.draw_if_changed(spot, &bar, |lcd, bar| lcd.display_radial_progress_bar(bar));
     }
 
     pub fn display_themed_percent_radial_bar(&self, data: &Value, value: f64) {
@@ -190,7 +193,8 @@ impl Screen {
             background: background(self.theme(), data, (0, 0, 0)),
             ..Default::default()
         };
-        self.draw(|lcd| lcd.display_line_graph(&graph));
+        let spot = ElementSpot { kind: "line_graph", x: graph.x, y: graph.y };
+        self.draw_if_changed(spot, &graph, |lcd, graph| lcd.display_line_graph(graph));
     }
 }
 

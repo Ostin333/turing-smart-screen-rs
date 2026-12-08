@@ -245,7 +245,21 @@ impl Sensors for NativeSensors {
     fn gpu_stats(&self) -> GpuStats {
         let mut state = self.lock();
         match &mut state.gpu {
-            GpuBackend::Nvidia(nvml) => Self::nvidia_stats(nvml),
+            GpuBackend::Nvidia(nvml) => {
+                let stats = Self::nvidia_stats(nvml);
+                if !stats.load_percent.is_nan() {
+                    return stats;
+                }
+                let Ok(reconnected) = Nvml::init() else {
+                    return stats;
+                };
+                **nvml = reconnected;
+                let stats = Self::nvidia_stats(nvml);
+                if !stats.load_percent.is_nan() {
+                    tracing::info!("Reconnected to the Nvidia driver");
+                }
+                stats
+            }
             GpuBackend::Amd(gpus) => Self::amd_stats(&mut gpus.0),
             GpuBackend::Unsupported => GpuStats::default(),
         }

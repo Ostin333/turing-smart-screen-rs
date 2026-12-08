@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::HashSet;
+
 use serde_yaml_ng::Value;
 
 use super::{StatJob, StatsContext, disable_if_shown, interval_of};
@@ -16,6 +18,19 @@ pub struct GpuStats {
     fps: History,
     fan_speed: History,
     frequency: History,
+    reported_values: ReportedValues,
+}
+
+#[derive(Default)]
+struct ReportedValues(HashSet<&'static str>);
+
+impl ReportedValues {
+    fn never_reported(&mut self, metric: &'static str, missing: bool) -> bool {
+        if !missing {
+            self.0.insert(metric);
+        }
+        missing && !self.0.contains(metric)
+    }
 }
 
 impl GpuStats {
@@ -28,6 +43,7 @@ impl GpuStats {
             fps: History::default(),
             fan_speed: History::default(),
             frequency: History::default(),
+            reported_values: ReportedValues::default(),
         }
     }
 }
@@ -51,6 +67,14 @@ impl StatJob for GpuStats {
         let mut fps = context.sensors.gpu_fps();
         let mut fan_percent = context.sensors.gpu_fan_percent();
         let frequency_ghz = context.sensors.gpu_frequency() / 1000.0;
+        let reported = &mut self.reported_values;
+        let load_unsupported = reported.never_reported("load", load.is_nan());
+        let memory_percentage_unsupported = reported.never_reported("memory_percentage", memory_percentage.is_nan());
+        let memory_used_unsupported = reported.never_reported("memory_used", memory_used_mb.is_nan());
+        let total_memory_unsupported = reported.never_reported("total_memory", total_memory_mb.is_nan());
+        let temperature_unsupported = reported.never_reported("temperature", temperature.is_nan());
+        let fps_unsupported = reported.never_reported("fps", fps < 0);
+        let fan_unsupported = reported.never_reported("fan", fan_percent.is_nan());
         let screen = &context.screen;
         let theme = &mut self.theme;
 
@@ -63,14 +87,18 @@ impl StatJob for GpuStats {
 
         if memory_percentage.is_nan() {
             memory_percentage = 0.0;
+        }
+        if memory_used_mb.is_nan() {
+            memory_used_mb = 0.0;
+        }
+        if memory_percentage_unsupported {
             disable_if_shown(
                 &mut theme["MEMORY"],
                 &["GRAPH", "RADIAL"],
                 "Your GPU memory relative usage (%) is not supported yet",
             );
         }
-        if memory_used_mb.is_nan() {
-            memory_used_mb = 0.0;
+        if memory_used_unsupported {
             disable_if_shown(
                 &mut theme["MEMORY"],
                 &["TEXT"],
@@ -88,6 +116,8 @@ impl StatJob for GpuStats {
 
         if load.is_nan() {
             load = 0.0;
+        }
+        if load_unsupported {
             disable_if_shown(&mut theme["PERCENTAGE"], &METRIC_PARTS, "Your GPU load is not supported yet");
         }
         screen.display_themed_progress_bar(&theme["PERCENTAGE"]["GRAPH"], load);
@@ -95,8 +125,7 @@ impl StatJob for GpuStats {
         screen.display_themed_percent_value(&theme["PERCENTAGE"]["TEXT"], load);
         screen.display_themed_line_graph(&theme["PERCENTAGE"]["LINE_GRAPH"], self.percentage.values());
 
-        if memory_percentage.is_nan() {
-            memory_percentage = 0.0;
+        if memory_percentage_unsupported {
             disable_if_shown(
                 &mut theme["MEMORY_PERCENT"],
                 &METRIC_PARTS,
@@ -108,8 +137,7 @@ impl StatJob for GpuStats {
         screen.display_themed_percent_value(&theme["MEMORY_PERCENT"]["TEXT"], memory_percentage);
         screen.display_themed_line_graph(&theme["MEMORY_PERCENT"]["LINE_GRAPH"], self.memory_percentage.values());
 
-        if memory_used_mb.is_nan() {
-            memory_used_mb = 0.0;
+        if memory_used_unsupported {
             disable_if_shown(
                 &mut theme["MEMORY_USED"],
                 &["TEXT"],
@@ -125,6 +153,8 @@ impl StatJob for GpuStats {
 
         if total_memory_mb.is_nan() {
             total_memory_mb = 0.0;
+        }
+        if total_memory_unsupported {
             disable_if_shown(
                 &mut theme["MEMORY_TOTAL"],
                 &["TEXT"],
@@ -140,6 +170,8 @@ impl StatJob for GpuStats {
 
         if temperature.is_nan() {
             temperature = 0.0;
+        }
+        if temperature_unsupported {
             disable_if_shown(&mut theme["TEMPERATURE"], &METRIC_PARTS, "Your GPU temperature is not supported yet");
         }
         screen.display_themed_temperature_value(&theme["TEMPERATURE"]["TEXT"], temperature);
@@ -149,6 +181,8 @@ impl StatJob for GpuStats {
 
         if fps < 0 {
             fps = 0;
+        }
+        if fps_unsupported {
             disable_if_shown(&mut theme["FPS"], &METRIC_PARTS, "Your GPU FPS is not supported yet");
         }
         screen.display_themed_progress_bar(&theme["FPS"]["GRAPH"], fps as f64);
@@ -158,6 +192,8 @@ impl StatJob for GpuStats {
 
         if fan_percent.is_nan() {
             fan_percent = 0.0;
+        }
+        if fan_unsupported {
             disable_if_shown(&mut theme["FAN_SPEED"], &METRIC_PARTS, "Your GPU Fan Speed is not supported yet");
         }
         screen.display_themed_percent_value(&theme["FAN_SPEED"]["TEXT"], fan_percent);

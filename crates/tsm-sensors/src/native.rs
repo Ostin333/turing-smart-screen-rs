@@ -28,6 +28,7 @@ struct State {
     networks: Networks,
     disks: Disks,
     previous_counters: HashMap<String, (u64, u64)>,
+    reported_missing_interfaces: std::collections::HashSet<String>,
     gpu: GpuBackend,
 }
 
@@ -105,6 +106,7 @@ impl NativeSensors {
                 .expect("network information is supported on this platform"),
             disks: Disks::new().expect("disk information is supported on this platform"),
             previous_counters: HashMap::new(),
+            reported_missing_interfaces: std::collections::HashSet::new(),
             gpu: detect_gpu(),
         };
         Self {
@@ -361,8 +363,11 @@ impl Sensors for NativeSensors {
         let mut state = self.lock();
         state.networks.refresh(true);
         let Some(data) = state.networks.get(std::ffi::OsStr::new(interface)) else {
+            if !state.reported_missing_interfaces.insert(interface.to_owned()) {
+                return NetStats::default();
+            }
             tracing::warn!(
-                "Network interface '{interface}' not found. Check names in config.yaml."
+                "Network interface '{interface}' not found or disconnected, showing no traffic. Check names in config.yaml."
             );
             return NetStats::default();
         };

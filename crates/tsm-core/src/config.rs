@@ -23,15 +23,15 @@ pub struct GeneralConfig {
     pub eth: String,
     #[serde(default, deserialize_with = "string_or_empty")]
     pub wlo: String,
-    #[serde(default = "auto")]
+    #[serde(default = "auto", deserialize_with = "string_or_auto")]
     pub cpu_fan: String,
-    #[serde(default = "default_ping")]
+    #[serde(default = "default_ping", deserialize_with = "string_or_default_ping")]
     pub ping: String,
     #[serde(default, deserialize_with = "string_or_empty")]
     pub weather_api_key: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_number")]
     pub weather_latitude: f64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_number")]
     pub weather_longitude: f64,
     #[serde(default = "default_units")]
     pub weather_units: String,
@@ -43,7 +43,7 @@ pub struct GeneralConfig {
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct DisplayConfig {
     pub revision: DisplayRevision,
-    #[serde(default = "default_brightness")]
+    #[serde(default = "default_brightness", deserialize_with = "lenient_number")]
     pub brightness: u8,
     #[serde(default)]
     pub display_reverse: bool,
@@ -134,6 +134,32 @@ fn string_or_empty<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<
     })
 }
 
+fn lenient_number<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: std::str::FromStr + Default,
+{
+    let value = Option::<serde_yaml_ng::Value>::deserialize(deserializer)?;
+    let text = match value {
+        Some(serde_yaml_ng::Value::String(s)) => s,
+        Some(serde_yaml_ng::Value::Number(n)) => n.to_string(),
+        _ => return Ok(T::default()),
+    };
+    let text = text.trim();
+    if text.is_empty() {
+        return Ok(T::default());
+    }
+    text.parse::<T>().map_err(|_| serde::de::Error::custom(format!("invalid number {text:?}")))
+}
+
+fn string_or_auto<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    string_or_empty(deserializer).map(|value| if value.is_empty() { auto() } else { value })
+}
+
+fn string_or_default_ping<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    string_or_empty(deserializer).map(|value| if value.is_empty() { default_ping() } else { value })
+}
+
 fn auto() -> String {
     "AUTO".into()
 }
@@ -168,5 +194,15 @@ mod tests {
         let config = AppConfig::parse(text).unwrap();
         assert!(!config.config.theme.is_empty());
         assert_eq!(config.config.hw_sensors, HwSensors::Auto);
+    }
+
+    #[test]
+    fn accepts_quoted_and_empty_numbers() {
+        let text = "config:\n  THEME: Test\n  WEATHER_LATITUDE: \"45.75\"\n  WEATHER_LONGITUDE:\n  PING: 1.1.1.1\ndisplay:\n  REVISION: A\n  BRIGHTNESS: \"70\"\n";
+        let config = AppConfig::parse(text).unwrap();
+        assert_eq!(config.config.weather_latitude, 45.75);
+        assert_eq!(config.config.weather_longitude, 0.0);
+        assert_eq!(config.display.brightness, 70);
+        assert_eq!(config.config.ping, "1.1.1.1");
     }
 }

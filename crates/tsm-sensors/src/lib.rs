@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use tsm_core::HwSensors;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GpuStats {
+    pub load_percent: f64,
+    pub memory_percent: f64,
+    pub memory_used_mb: f64,
+    pub memory_total_mb: f64,
+    pub temperature: f64,
+}
+
+impl Default for GpuStats {
+    fn default() -> Self {
+        Self {
+            load_percent: f64::NAN,
+            memory_percent: f64::NAN,
+            memory_used_mb: f64::NAN,
+            memory_total_mb: f64::NAN,
+            temperature: f64::NAN,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct NetStats {
+    pub upload_rate: u64,
+    pub uploaded: u64,
+    pub download_rate: u64,
+    pub downloaded: u64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FanInfo {
+    pub controller: String,
+    pub label: String,
+    pub percent: f64,
+    pub rpm: f64,
+}
+
+pub trait Sensors: Send + Sync {
+    fn cpu_percentage(&self, interval_seconds: f64) -> f64;
+    fn cpu_frequency(&self) -> f64;
+    fn cpu_load(&self) -> (f64, f64, f64);
+    fn cpu_temperature(&self) -> f64;
+    fn cpu_fan_percent(&self, fan_name: &str) -> f64;
+
+    fn gpu_stats(&self) -> GpuStats;
+    fn gpu_fps(&self) -> i64;
+    fn gpu_fan_percent(&self) -> f64;
+    fn gpu_frequency(&self) -> f64;
+    fn gpu_is_available(&self) -> bool;
+
+    fn memory_swap_percent(&self) -> f64;
+    fn memory_virtual_percent(&self) -> f64;
+    fn memory_virtual_used(&self) -> u64;
+    fn memory_virtual_free(&self) -> u64;
+
+    fn disk_usage_percent(&self) -> f64;
+    fn disk_used(&self) -> u64;
+    fn disk_free(&self) -> u64;
+
+    fn net_stats(&self, interface: &str, interval_seconds: f64) -> NetStats;
+}
+
+pub fn create(kind: HwSensors) -> Box<dyn Sensors> {
+    let _ = kind;
+    todo!()
+}
+
+pub fn list_fans() -> Vec<FanInfo> {
+    Vec::new()
+}
+
+pub fn is_cpu_fan(label: &str) -> bool {
+    let label = label.to_lowercase();
+    ["cpu", "proc"].iter().any(|word| label.contains(word))
+}

@@ -1,0 +1,12 @@
+[package]
+name = "tsm-configure"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "configure"
+path = "src/main.rs"
+
+[dependencies]

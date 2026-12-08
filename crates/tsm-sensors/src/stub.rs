@@ -2,7 +2,7 @@
 
 use rand::RngExt;
 
-use crate::{GpuStats, NetStats, Sensors};
+use crate::{DiskIoStats, GpuStats, NetStats, Sensors};
 
 pub struct RandomSensors;
 
@@ -95,6 +95,10 @@ impl Sensors for RandomSensors {
 
     fn disk_free(&self) -> u64 {
         rand::rng().random_range(1_000_000_000..=2_000_000_000_000)
+    }
+
+    fn disk_io(&self) -> DiskIoStats {
+        DiskIoStats { read_rate: network_bytes(), write_rate: network_bytes() }
     }
 
     fn net_stats(&self, _interface: &str, _interval_seconds: f64) -> NetStats {
@@ -201,6 +205,10 @@ impl Sensors for StaticSensors {
 
     fn disk_free(&self) -> u64 {
         free_gigabytes(DISK_TOTAL_GB)
+    }
+
+    fn disk_io(&self) -> DiskIoStats {
+        DiskIoStats { read_rate: NETWORK_SPEED_BYTES, write_rate: NETWORK_SPEED_BYTES }
     }
 
     fn net_stats(&self, _interface: &str, _interval_seconds: f64) -> NetStats {

@@ -18,6 +18,7 @@ fn static_values_match_python_stub() {
     assert_eq!(sensors.memory_virtual_free(), 32_000_000_000);
     assert_eq!(sensors.disk_used(), 500_000_000_000);
     assert_eq!(sensors.disk_free(), 500_000_000_000);
+    assert_eq!(sensors.disk_io().read_rate, 1_061_000_000);
     let net = sensors.net_stats("eth0", 1.0);
     assert_eq!(net.upload_rate, 1_061_000_000);
     assert_eq!(net.downloaded, 1_061_000_000);
@@ -74,6 +75,13 @@ fn print_native_readings() {
     println!("disk_usage_percent = {}", sensors.disk_usage_percent());
     println!("disk_used = {}", sensors.disk_used());
     println!("disk_free = {}", sensors.disk_free());
+    sensors.disk_io();
+    let scratch = std::env::temp_dir().join("tsm-disk-io-probe.bin");
+    std::fs::write(&scratch, vec![7u8; 64 * 1024 * 1024]).unwrap();
+    std::fs::OpenOptions::new().write(true).open(&scratch).unwrap().sync_all().unwrap();
+    std::thread::sleep(std::time::Duration::from_secs(1));
+    println!("disk_io = {:?}", sensors.disk_io());
+    std::fs::remove_file(&scratch).unwrap();
     let interfaces = network_interfaces();
     println!("network_interfaces = {interfaces:?}");
     for name in &interfaces {

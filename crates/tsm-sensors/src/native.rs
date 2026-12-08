@@ -2,14 +2,14 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use nvml_wrapper::Nvml;
 use nvml_wrapper::enum_wrappers::device::{Clock, TemperatureSensor};
 use sysinfo::{CpuRefreshKind, DiskRefreshKind, Disks, Gpus, MemoryRefreshKind, Networks, System};
 
 use crate::loadavg::LoadAverage;
-use crate::{GpuStats, NetStats, Sensors, is_cpu_fan, platform};
+use crate::{DiskIoStats, GpuStats, NetStats, Sensors, is_cpu_fan, platform};
 
 const BYTES_PER_MIB: f64 = 1024.0 * 1024.0;
 
@@ -28,8 +28,15 @@ struct State {
     networks: Networks,
     disks: Disks,
     previous_counters: HashMap<String, (u64, u64)>,
+    previous_disk_io: Option<DiskIoSample>,
     reported_missing_interfaces: std::collections::HashSet<String>,
     gpu: GpuBackend,
+}
+
+struct DiskIoSample {
+    read: u64,
+    written: u64,
+    taken: Instant,
 }
 
 pub struct NativeSensors {
@@ -106,6 +113,7 @@ impl NativeSensors {
                 .expect("network information is supported on this platform"),
             disks: Disks::new().expect("disk information is supported on this platform"),
             previous_counters: HashMap::new(),
+            previous_disk_io: None,
             reported_missing_interfaces: std::collections::HashSet::new(),
             gpu: detect_gpu(),
         };
@@ -368,6 +376,30 @@ impl Sensors for NativeSensors {
 
     fn disk_free(&self) -> u64 {
         self.disk_space().map_or(0, |(_, free)| free)
+    }
+
+    fn disk_io(&self) -> DiskIoStats {
+        let mut state = self.lock();
+        state
+            .disks
+            .refresh_specifics(true, DiskRefreshKind::nothing().with_io_usage());
+        let (read, written) = state.disks.iter().fold((0u64, 0u64), |(read, written), disk| {
+            let usage = disk.usage();
+            (read + usage.total_read_bytes, written + usage.total_written_bytes)
+        });
+        let sample = DiskIoSample { read, written, taken: Instant::now() };
+        let previous = state.previous_disk_io.replace(sample);
+        let Some(previous) = previous else {
+            return DiskIoStats::default();
+        };
+        let seconds = previous.taken.elapsed().as_secs_f64();
+        if seconds <= 0.0 {
+            return DiskIoStats::default();
+        }
+        DiskIoStats {
+            read_rate: (read.saturating_sub(previous.read) as f64 / seconds) as u64,
+            write_rate: (written.saturating_sub(previous.written) as f64 / seconds) as u64,
+        }
     }
 
     fn net_stats(&self, interface: &str, interval_seconds: f64) -> NetStats {

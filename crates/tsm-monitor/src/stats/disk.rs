@@ -3,19 +3,34 @@
 use serde_yaml_ng::Value;
 
 use super::{StatJob, StatsContext, interval_of};
+use crate::format::bytes_rate_to_human;
 use crate::history::History;
+use crate::screen::Screen;
 
 const GIGABYTE: u64 = 1_000_000_000;
 
 pub struct DiskStats {
     theme: Value,
     usage: History,
+    read: History,
+    write: History,
 }
 
 impl DiskStats {
     pub fn new(stats: &Value) -> Self {
-        Self { theme: stats["DISK"].clone(), usage: History::default() }
+        Self {
+            theme: stats["DISK"].clone(),
+            usage: History::default(),
+            read: History::default(),
+            write: History::default(),
+        }
     }
+}
+
+fn show_throughput(screen: &Screen, theme: &Value, history: &mut History, rate: u64) {
+    history.record(rate as f64, &theme["LINE_GRAPH"]);
+    screen.display_themed_value(&theme["TEXT"], Some(&bytes_rate_to_human(rate)), 10, "");
+    screen.display_themed_line_graph(&theme["LINE_GRAPH"], history.values());
 }
 
 impl StatJob for DiskStats {
@@ -49,5 +64,11 @@ impl StatJob for DiskStats {
             " G",
         );
         screen.display_themed_value(&theme["FREE"]["TEXT"], Some(&(free / GIGABYTE).to_string()), 5, " G");
+
+        if theme["READ"].is_mapping() || theme["WRITE"].is_mapping() {
+            let io = sensors.disk_io();
+            show_throughput(screen, &theme["READ"], &mut self.read, io.read_rate);
+            show_throughput(screen, &theme["WRITE"], &mut self.write, io.write_rate);
+        }
     }
 }

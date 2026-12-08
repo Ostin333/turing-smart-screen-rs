@@ -350,6 +350,10 @@ impl Sensors for LhmSensors {
         self.native.disk_free()
     }
 
+    fn disk_io(&self) -> crate::DiskIoStats {
+        self.native.disk_io()
+    }
+
     fn net_stats(&self, interface: &str, interval_seconds: f64) -> NetStats {
         self.native.net_stats(interface, interval_seconds)
     }

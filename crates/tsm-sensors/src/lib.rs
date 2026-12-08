@@ -42,6 +42,12 @@ pub struct NetStats {
     pub downloaded: u64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct DiskIoStats {
+    pub read_rate: u64,
+    pub write_rate: u64,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct FanInfo {
     pub controller: String,
@@ -71,6 +77,7 @@ pub trait Sensors: Send + Sync {
     fn disk_usage_percent(&self) -> f64;
     fn disk_used(&self) -> u64;
     fn disk_free(&self) -> u64;
+    fn disk_io(&self) -> DiskIoStats;
 
     fn net_stats(&self, interface: &str, interval_seconds: f64) -> NetStats;
 }

@@ -14,4 +14,4 @@ tracing = "0.1.44"
 tsm-core = { version = "0.1.0", path = "../tsm-core" }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_System_Performance", "Win32_Foundation", "Win32_System_ProcessStatus", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_UI_Shell"] }
+windows = { version = "0.62", features = ["Win32_System_Performance", "Win32_Foundation", "Win32_System_ProcessStatus", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_UI_Shell", "Win32_System_JobObjects", "Win32_Security"] }

@@ -67,6 +67,7 @@ pub struct LhmSensors {
     native: NativeSensors,
     readings: Arc<Mutex<Vec<Reading>>>,
     helper: Mutex<Child>,
+    _helper_lifetime: Option<KillOnCloseJob>,
     reported_temperature: AtomicBool,
 }
 
@@ -79,6 +80,9 @@ impl LhmSensors {
         let mut child = helper_command(&directory)
             .spawn()
             .context("Cannot start the LibreHardwareMonitor helper")?;
+        let helper_lifetime = KillOnCloseJob::assign(&child)
+            .map_err(|error| tracing::warn!("Cannot tie the LibreHardwareMonitor helper to this process: {error:#}"))
+            .ok();
         let stdout = child.stdout.take().context("LibreHardwareMonitor helper has no output")?;
         let readings = Arc::new(Mutex::new(Vec::new()));
         let shared = Arc::clone(&readings);
@@ -91,6 +95,7 @@ impl LhmSensors {
             native: NativeSensors::new(),
             readings,
             helper: Mutex::new(child),
+            _helper_lifetime: helper_lifetime,
             reported_temperature: AtomicBool::new(false),
         })
     }
@@ -105,6 +110,43 @@ impl Drop for LhmSensors {
         let mut helper = self.helper.lock().unwrap_or_else(|e| e.into_inner());
         let _ = helper.kill();
         let _ = helper.wait();
+    }
+}
+
+struct KillOnCloseJob(isize);
+
+impl KillOnCloseJob {
+    fn assign(child: &Child) -> Result<Self> {
+        use std::os::windows::io::AsRawHandle;
+        use windows::Win32::Foundation::{CloseHandle, HANDLE};
+        use windows::Win32::System::JobObjects::{
+            AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+        };
+        let job = unsafe { CreateJobObjectW(None, windows::core::PCWSTR::null()) }.context("Cannot create a job object")?;
+        let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        let configured = unsafe {
+            SetInformationJobObject(
+                job,
+                JobObjectExtendedLimitInformation,
+                std::ptr::from_ref(&limits).cast(),
+                std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+            )
+        }
+        .and_then(|()| unsafe { AssignProcessToJobObject(job, HANDLE(child.as_raw_handle())) });
+        if let Err(error) = configured {
+            let _ = unsafe { CloseHandle(job) };
+            return Err(error).context("Cannot configure the job object");
+        }
+        Ok(Self(job.0 as isize))
+    }
+}
+
+impl Drop for KillOnCloseJob {
+    fn drop(&mut self) {
+        let handle = windows::Win32::Foundation::HANDLE(self.0 as *mut std::ffi::c_void);
+        let _ = unsafe { windows::Win32::Foundation::CloseHandle(handle) };
     }
 }
 

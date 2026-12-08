@@ -7,7 +7,7 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::select::{Select, SelectEvent, SelectState};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::switch::Switch;
-use gpui_kit::component::{h_flex, v_flex, Disableable as _, IconName, IndexPath};
+use gpui_kit::component::{h_flex, v_flex, IconName, IndexPath};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     div, px, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render,
@@ -354,7 +354,9 @@ impl ConfigureWindow {
                 self.settings.write_to(&mut file)?;
                 file.save(&path)
             })
-            .and_then(|_| platform::set_autostart(self.autostart));
+            .and_then(|_| {
+                platform::set_autostart(self.autostart, platform::needs_hardware_access(self.settings.hw_sensors))
+            });
         match result {
             Ok(()) => {
                 self.status = Some((Severity::Success, "Settings saved".into()));
@@ -373,7 +375,7 @@ impl ConfigureWindow {
             return;
         }
         platform::stop_running_monitor();
-        match platform::start_monitor() {
+        match platform::start_monitor(platform::needs_hardware_access(self.settings.hw_sensors)) {
             Ok(()) => window.remove_window(),
             Err(error) => {
                 self.status = Some((Severity::Error, format!("{error:#}").into()));
@@ -544,8 +546,9 @@ impl ConfigureWindow {
                     )
                     .when(lhm_without_admin, |section| {
                         section.child(
-                            InfoBar::new(Severity::Error, "Administrator rights required")
-                                .message("Restart as administrator or select another hardware monitoring."),
+                            InfoBar::new(Severity::Informational, "Needs administrator rights").message(
+                                "Turn on automatic start to run it without a prompt, otherwise Windows asks for permission each time the monitor starts.",
+                            ),
                         )
                     })
                     .when(!cfg!(windows), |section| {
@@ -652,7 +655,11 @@ impl ConfigureWindow {
                 SettingsSection::new().child(
                     SettingsCard::new("autostart", "Start automatically when I sign in")
                         .icon(IconName::Play)
-                        .description("The system monitor starts in the background and shows its icon in the tray")
+                        .description(if platform::needs_hardware_access(self.settings.hw_sensors) {
+                            "Starts in the background with access to hardware sensors. Windows asks for permission once when you change this"
+                        } else {
+                            "The system monitor starts in the background and shows its icon in the tray"
+                        })
                         .control(
                             Switch::new("autostart-switch")
                                 .checked(self.autostart)
@@ -677,7 +684,6 @@ impl Render for ConfigureWindow {
             Page::WeatherAndPing => self.render_weather_page(cx).into_any_element(),
             Page::Startup => self.render_startup_page(cx).into_any_element(),
         };
-        let lhm_blocks_run = cfg!(windows) && matches!(self.settings.hw_sensors, HwSensors::Lhm) && !self.is_admin;
         let _ = window;
 
         v_flex()
@@ -730,7 +736,6 @@ impl Render for ConfigureWindow {
                         Button::new("save-and-run")
                             .primary()
                             .label("Save and run")
-                            .disabled(lhm_blocks_run)
                             .on_click(cx.listener(|this, _, window, cx| this.save_and_run(window, cx))),
                     ),
             )

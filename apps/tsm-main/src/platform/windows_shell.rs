@@ -6,11 +6,12 @@ use std::sync::{Arc, OnceLock};
 use anyhow::{Context, Result};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification};
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, MSG, PostQuitMessage,
     PBT_APMRESUMEAUTOMATIC, PBT_APMSUSPEND, PostThreadMessageW, RegisterClassW, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLOSE,
-    WM_DESTROY, WM_ENDSESSION, WM_POWERBROADCAST, WM_QUERYENDSESSION, WNDCLASSW, CW_USEDEFAULT,
+    WM_DESTROY, WM_ENDSESSION, WM_POWERBROADCAST, WM_QUERYENDSESSION, WM_WTSSESSION_CHANGE, WNDCLASSW, CW_USEDEFAULT,
 };
 use windows::core::w;
 
@@ -18,6 +19,8 @@ use crate::app::App;
 use crate::tray;
 
 const WM_WAKE: u32 = WM_APP + 1;
+const WTS_SESSION_LOCK: usize = 0x7;
+const WTS_SESSION_UNLOCK: usize = 0x8;
 
 static MAIN_THREAD_ID: AtomicU32 = AtomicU32::new(0);
 static APP: OnceLock<Arc<App>> = OnceLock::new();
@@ -52,6 +55,16 @@ unsafe extern "system" fn window_procedure(hwnd: HWND, message: u32, wparam: WPA
                 }
             }
             LRESULT(1)
+        }
+        WM_WTSSESSION_CHANGE => {
+            if let Some(app) = APP.get() {
+                match wparam.0 {
+                    WTS_SESSION_LOCK => app.session_locked(),
+                    WTS_SESSION_UNLOCK => app.session_unlocked(),
+                    _ => {}
+                }
+            }
+            LRESULT(0)
         }
         WM_CLOSE => {
             unsafe {
@@ -101,8 +114,13 @@ fn create_event_window() -> Result<HWND> {
 pub fn run(app: Arc<App>) -> Result<()> {
     let _ = APP.set(Arc::clone(&app));
     MAIN_THREAD_ID.store(unsafe { GetCurrentThreadId() }, Ordering::SeqCst);
-    if let Err(error) = create_event_window() {
-        tracing::error!("Exception while creating event window: {error:#}");
+    match create_event_window() {
+        Ok(window) => {
+            if let Err(error) = unsafe { WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION) } {
+                tracing::warn!("Cannot watch for the computer being locked: {error}");
+            }
+        }
+        Err(error) => tracing::error!("Exception while creating event window: {error:#}"),
     }
     let tray_icon = tray::create();
     let mut message = MSG::default();

@@ -196,6 +196,7 @@ pub struct Settings {
     pub com_port: Option<String>,
     pub reverse: bool,
     pub brightness: u8,
+    pub off_when_locked: bool,
     pub theme: String,
     pub hw_sensors: HwSensors,
     pub ethernet: Option<String>,
@@ -231,6 +232,7 @@ impl Settings {
             com_port: (!config.is_auto_com_port()).then(|| config.config.com_port.clone()),
             reverse: config.display.display_reverse,
             brightness: config.display.brightness.min(100),
+            off_when_locked: config.display.off_when_locked,
             theme,
             hw_sensors: config.config.hw_sensors,
             ethernet: optional(&config.config.eth),
@@ -277,6 +279,7 @@ impl Settings {
         file.set_bare("config", "WEATHER_LANGUAGE", &self.weather_language);
         file.set_bare("display", "REVISION", revision.as_config_str());
         file.set_bare("display", "BRIGHTNESS", self.brightness);
+        file.set_bare("display", "OFF_WHEN_LOCKED", self.off_when_locked);
         file.set_bare("display", "DISPLAY_REVERSE", self.reverse);
         AppConfig::parse(file.text())?;
         Ok(())

@@ -62,8 +62,9 @@ fn run(cli: &Cli) -> Result<()> {
         return Ok(());
     }
 
+    let off_when_locked = config.display.off_when_locked;
     let monitor = Monitor::start(lcd, config, theme, sensors);
-    let app = Arc::new(App::new(monitor));
+    let app = Arc::new(App::new(monitor, off_when_locked));
     commands::install_signal_handlers();
     let outcome = platform::run(Arc::clone(&app));
     app.clean_stop();

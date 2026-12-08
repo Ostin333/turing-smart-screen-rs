@@ -7,7 +7,7 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::select::{Select, SelectEvent, SelectState};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::switch::Switch;
-use gpui_kit::component::{h_flex, v_flex, IconName, IndexPath};
+use gpui_kit::component::{h_flex, v_flex, Disableable as _, IconName, IndexPath};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     div, px, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render,
@@ -463,7 +463,7 @@ impl ConfigureWindow {
         cx.notify();
     }
 
-    fn render_display_page(&self) -> impl IntoElement {
+    fn render_display_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let simulated = self.settings.is_simulated();
         v_flex()
             .child(PageHeader::new("Display").description("Choose your smart screen model and how it connects."))
@@ -510,6 +510,21 @@ impl ConfigureWindow {
                                     .gap(px(spacing::M))
                                     .child(div().flex_1().child(Slider::new(&self.brightness).disabled(simulated)))
                                     .child(div().w(px(40.)).child(Text::body(format!("{}%", self.settings.brightness)))),
+                            ),
+                    )
+                    .child(
+                        SettingsCard::new("off-when-locked", "Turn off while the computer is locked")
+                            .icon(IconName::EyeOff)
+                            .description("Saves the screen from burn-in while you are away")
+                            .disabled(simulated)
+                            .control(
+                                Switch::new("off-when-locked-switch")
+                                    .checked(self.settings.off_when_locked)
+                                    .disabled(simulated)
+                                    .on_click(cx.listener(|this, checked: &bool, _, cx| {
+                                        this.settings.off_when_locked = *checked;
+                                        cx.notify();
+                                    })),
                             ),
                     )
                     .when(
@@ -718,7 +733,7 @@ impl Render for ConfigureWindow {
         let p = palette(cx);
         let selected = PAGES.iter().position(|page| *page == self.page).unwrap_or(0);
         let page = match self.page {
-            Page::Display => self.render_display_page().into_any_element(),
+            Page::Display => self.render_display_page(cx).into_any_element(),
             Page::Theme => self.render_theme_page(cx).into_any_element(),
             Page::Sensors => self.render_sensors_page().into_any_element(),
             Page::WeatherAndPing => self.render_weather_page(cx).into_any_element(),

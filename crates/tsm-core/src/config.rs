@@ -49,6 +49,8 @@ pub struct DisplayConfig {
     pub display_reverse: bool,
     #[serde(default = "yes")]
     pub reset_on_startup: bool,
+    #[serde(default)]
+    pub off_when_locked: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 mod app;
 mod commands;
 mod platform;
@@ -14,6 +12,8 @@ use std::sync::{Arc, Mutex};
 use anyhow::{Context, Result};
 use clap::Parser;
 use single_instance::SingleInstance;
+#[cfg(windows)]
+use single_instance::error::SingleInstanceError;
 use tsm_core::{AppConfig, Theme};
 use tsm_lcd::Lcd;
 use tsm_monitor::{Monitor, display};
@@ -21,7 +21,7 @@ use tsm_monitor::{Monitor, display};
 use crate::app::App;
 
 #[derive(Parser)]
-#[command(name = "main", about = "Turing System Monitor")]
+#[command(name = "TuringSystemMonitor", about = "Turing System Monitor")]
 struct Cli {
     #[arg(
         short = 't',
@@ -31,6 +31,9 @@ struct Cli {
     )]
     theme_screenshots: Option<u32>,
 }
+
+#[cfg(windows)]
+const ACCESS_DENIED: u32 = 5;
 
 fn instance_name() -> String {
     let mut hasher = DefaultHasher::new();
@@ -71,19 +74,27 @@ fn run(cli: &Cli) -> Result<()> {
     outcome
 }
 
-fn main() -> ExitCode {
+pub fn run_monitor() -> ExitCode {
     let cli = Cli::parse();
     let _log_guard = tsm_core::logging::init();
 
     let instance = SingleInstance::new(&instance_name());
     let is_screenshot_run = cli.theme_screenshots.is_some_and(|iterations| iterations > 0);
-    match &instance {
-        Ok(instance) if !instance.is_single() && !is_screenshot_run => {
-            tracing::warn!("Another instance of Turing System Monitor is already running, exiting");
-            return ExitCode::SUCCESS;
+    let already_running = match &instance {
+        Ok(instance) => !instance.is_single(),
+        #[cfg(windows)]
+        Err(SingleInstanceError::MutexError(ACCESS_DENIED)) => true,
+        Err(error) => {
+            tracing::warn!("Cannot check for another running instance: {error}");
+            false
         }
-        Err(error) => tracing::warn!("Cannot check for another running instance: {error}"),
-        _ => {}
+    };
+    if already_running && !is_screenshot_run {
+        tracing::info!("The system monitor is already running, opening the settings");
+        if let Err(error) = tsm_core::launch::spawn(tsm_core::launch::Mode::Settings) {
+            tracing::error!("{error:#}");
+        }
+        return ExitCode::SUCCESS;
     }
 
     match run(&cli) {

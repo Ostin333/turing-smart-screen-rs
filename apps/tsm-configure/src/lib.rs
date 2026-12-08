@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 mod app;
 mod model;
 mod platform;
 
 use gpui_kit::{px, size, AppContext as _, Bounds, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions};
 
-fn main() {
+pub fn run_settings() {
     let _log_guard = tsm_core::logging::init();
     let initial_page = initial_page_from_args();
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(move |cx| {

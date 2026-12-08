@@ -12,11 +12,7 @@ use tsm_core::HwSensors;
 const APP_NAME: &str = "TuringSystemMonitor";
 
 pub fn monitor_executable() -> PathBuf {
-    let exe_dir = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
-    exe_dir.join(format!("main{}", std::env::consts::EXE_SUFFIX))
+    tsm_core::launch::app_executable()
 }
 
 pub fn needs_hardware_access(sensors: HwSensors) -> bool {
@@ -36,7 +32,7 @@ fn is_startup_entry_enabled() -> bool {
 }
 
 fn set_startup_entry(enabled: bool) -> Result<()> {
-    if enabled == is_startup_entry_enabled() {
+    if !enabled && !is_startup_entry_enabled() {
         return Ok(());
     }
     let launcher = auto_launch()?;
@@ -50,7 +46,7 @@ pub fn is_autostart_enabled() -> bool {
 
 pub fn set_autostart(enabled: bool, hardware_access: bool) -> Result<()> {
     let use_task = enabled && hardware_access;
-    if use_task && !elevated_task::exists() {
+    if use_task && !(elevated_task::exists() && elevated_task::starts(&monitor_executable())) {
         elevated_task::create(&monitor_executable(), tsm_core::paths::program_dir())?;
     }
     if !use_task && elevated_task::exists() {
@@ -68,12 +64,19 @@ pub fn stop_running_monitor() {
     let Ok(mut system) = System::new_with_specifics(RefreshKind::nothing()) else {
         return;
     };
-    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_exe(sysinfo::UpdateKind::Always));
+    system.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing()
+            .with_exe(sysinfo::UpdateKind::Always)
+            .with_cmd(sysinfo::UpdateKind::Always),
+    );
     let own_pid = sysinfo::get_current_pid().ok();
     let running: Vec<sysinfo::Pid> = system
         .processes()
         .iter()
         .filter(|(pid, _)| Some(**pid) != own_pid)
+        .filter(|(_, process)| is_monitor_mode(process.cmd()))
         .filter(|(_, process)| {
             process
                 .exe()
@@ -94,6 +97,10 @@ pub fn stop_running_monitor() {
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+}
+
+fn is_monitor_mode(arguments: &[std::ffi::OsString]) -> bool {
+    tsm_core::launch::Mode::from_args(arguments) == tsm_core::launch::Mode::Monitor
 }
 
 pub fn start_monitor(hardware_access: bool) -> Result<()> {
@@ -194,6 +201,30 @@ mod elevated_task {
         }
     }
 
+    pub fn starts(executable: &Path) -> bool {
+        let Ok(output) = Command::new("schtasks.exe")
+            .args(["/Query", "/TN", TASK_NAME, "/XML"])
+            .stderr(std::process::Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        else {
+            return false;
+        };
+        let definition = decode_console_text(&output.stdout).to_lowercase();
+        let command = format!("<command>{}</command>", xml_escape(&executable.display().to_string()).to_lowercase());
+        definition.contains(&command)
+    }
+
+    fn decode_console_text(bytes: &[u8]) -> String {
+        let looks_like_utf16 = bytes.len() >= 2 && bytes.iter().skip(1).step_by(2).filter(|byte| **byte == 0).count() > bytes.len() / 4;
+        if looks_like_utf16 {
+            let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
+            String::from_utf16_lossy(&units)
+        } else {
+            String::from_utf8_lossy(bytes).into_owned()
+        }
+    }
+
     pub fn delete() -> Result<()> {
         let arguments = format!("/Delete /TN {TASK_NAME} /F");
         match elevation::run_as_admin(Path::new("schtasks.exe"), &arguments, Path::new("."), true)? {
@@ -264,6 +295,10 @@ mod elevated_task {
     }
 
     pub fn end() {}
+
+    pub fn starts(_executable: &Path) -> bool {
+        true
+    }
 
     pub fn create(_executable: &Path, _directory: &Path) -> Result<()> {
         Ok(())

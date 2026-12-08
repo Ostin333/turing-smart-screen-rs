@@ -34,17 +34,22 @@ pub fn create() -> Option<TrayIcon> {
 }
 
 fn build() -> Result<TrayIcon> {
-    let configure = MenuItem::new("Configure", true, None);
+    let settings = MenuItem::new("Settings", true, None);
+    let theme_editor = MenuItem::new("Theme editor", true, None);
     let exit = MenuItem::new("Exit", true, None);
     let menu = Menu::new();
-    menu.append_items(&[&configure, &PredefinedMenuItem::separator(), &exit])
+    menu.append_items(&[&settings, &theme_editor, &PredefinedMenuItem::separator(), &exit])
         .context("Cannot build tray menu")?;
-    let configure_id: MenuId = configure.id().clone();
+    let settings_id: MenuId = settings.id().clone();
+    let theme_editor_id: MenuId = theme_editor.id().clone();
     let exit_id: MenuId = exit.id().clone();
     MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
-        if event.id == configure_id {
-            tracing::info!("Configure from tray icon");
-            commands::send(Command::Configure);
+        if event.id == settings_id {
+            tracing::info!("Settings from tray icon");
+            commands::send(Command::Settings);
+        } else if event.id == theme_editor_id {
+            tracing::info!("Theme editor from tray icon");
+            commands::send(Command::ThemeEditor);
         } else if event.id == exit_id {
             tracing::info!("Exit from tray icon");
             commands::send(Command::Exit);

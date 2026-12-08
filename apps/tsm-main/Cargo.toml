@@ -5,10 +5,6 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[[bin]]
-name = "main"
-path = "src/main.rs"
-
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
@@ -27,6 +23,3 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gd
 
 [target."cfg(not(windows))".dependencies]
 tao = "0.38.0"
-
-[build-dependencies]
-winresource = "0.1"

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 mod editor;
 mod platform;
 mod render;
@@ -11,7 +9,7 @@ use tsm_core::AppConfig;
 
 const DEFAULT_CONFIG: &str = include_str!("../../../config.yaml");
 
-fn main() {
+pub fn run_theme_editor() {
     let _log_guard = tsm_core::logging::init();
     let config = AppConfig::load_default().unwrap_or_else(|error| {
         tracing::warn!("{error:#}, using the default configuration");

@@ -13,18 +13,23 @@ pub use unix_shell::{run, wake};
 use std::sync::Arc;
 
 use crate::app::App;
+use tsm_core::launch::Mode;
+
 use crate::commands::{self, Command};
 
 pub(crate) fn handle_commands(app: &Arc<App>) -> bool {
     for command in commands::drain() {
         match command {
-            Command::Configure => {
-                if let Err(error) = app.launch_configure() {
-                    tracing::error!("{error:#}");
-                }
-            }
+            Command::Settings => launch(app, Mode::Settings),
+            Command::ThemeEditor => launch(app, Mode::ThemeEditor),
             Command::Exit => return true,
         }
     }
     false
+}
+
+fn launch(app: &App, mode: Mode) {
+    if let Err(error) = app.launch(mode) {
+        tracing::error!("{error:#}");
+    }
 }

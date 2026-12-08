@@ -3,6 +3,7 @@
 pub mod color;
 pub mod config;
 pub mod config_file;
+pub mod launch;
 pub mod logging;
 pub mod paths;
 pub mod theme;

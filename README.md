@@ -4,7 +4,7 @@ A Rust rewrite of [turing-smart-screen-python](https://github.com/mathoudebine/t
 
 This is a private, independent fork. It will not be merged back into the upstream Python repository.
 
-The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format as the Python version. All 70+ upstream themes work without changes.
+The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format as the Python version. All upstream themes work without changes. The upstream theme example images and unused CJK and emoji fonts are left out to keep the repository small.
 
 ![tm-landscape theme on a 3.5" screen](docs/screenshots/display-tm-landscape.png)
 
@@ -66,19 +66,43 @@ STATS:
 
 The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used when `AUTOSCALE` is off.
 
+## Download
+
+Ready-to-run builds for Windows are on the [Releases](https://github.com/Ostin333/turing-smart-screen-rs/releases) page.
+
+1. Download `TuringSystemMonitor-<version>-windows-x64.zip` and unpack it to a folder of your choice.
+2. Run `configure.exe`, pick your screen model and theme, then press **Save and run**.
+3. To start it with Windows, turn on **Start automatically when I sign in** on the Startup page.
+
+CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) driver. Without them the monitor still runs and shows everything else.
+
 ## Build
 
-Install [Rust](https://rustup.rs/), then:
+Install [Rust](https://rustup.rs/) and the Visual Studio Build Tools with the C++ workload, then:
 
 ```powershell
 cargo build --release
-```
-
-The executables are in `target/release`. Put them next to `config.yaml`, `res/` and `external/`, then run `configure.exe` to pick the screen and theme.
-
-```powershell
 cargo test --workspace
 ```
+
+The executables are in `target/release`. To get the same zip as a release:
+
+```powershell
+./scripts/package.ps1 -Version v0.1.0
+```
+
+The zip is written to `dist/`.
+
+## Publishing a release
+
+Push a version tag. GitHub Actions then tests, builds and packages the app, and attaches the zip to a new release:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The same workflow can be started by hand from the Actions tab. That run stores the zip as a build artifact and does not create a release.
 
 ## Layout
 
@@ -90,6 +114,8 @@ cargo test --workspace
 - `apps/tsm-main`: system monitor (`main`)
 - `apps/tsm-configure`: settings window (`configure`)
 - `apps/tsm-theme-editor`: theme editor (`theme-editor`)
+- `scripts/package.ps1`: packs the release zip
+- `.github/workflows/release.yml`: builds and publishes releases
 
 ## License
 

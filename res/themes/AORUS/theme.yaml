@@ -1,0 +1,200 @@
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 255, 120, 0
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      RADIAL:
+        SHOW: True
+        X: 136
+        Y: 86
+        RADIUS: 47
+        WIDTH: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 255, 255, 255
+        SHOW_TEXT: True
+        SHOW_UNIT: False
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 22
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 140
+        Y: 23
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    FREQUENCY:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 52
+        Y: 89
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 140, 0
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      RADIAL:
+        SHOW: True
+        X: 350
+        Y: 86
+        RADIUS: 47
+        WIDTH: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 255, 255, 255
+        SHOW_TEXT: True
+        SHOW_UNIT: False
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 22
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 423
+        Y: 23
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    MEMORY_USED:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 455
+        Y: 87
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 140, 0
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rm
+  MEMORY:
+    INTERVAL: 1
+    VIRTUAL:
+      TOTAL:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 94
+        Y: 182
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 94
+        Y: 212
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+  NET:
+    INTERVAL: 1
+    WLO:
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          X: 363
+          Y: 203
+          FONT: racespace/RACESPACEREGULAR-Extended.otf
+          FONT_SIZE: 12
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: rm
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          X: 403
+          Y: 203
+          FONT: racespace/RACESPACEREGULAR-Extended.otf
+          FONT_SIZE: 12
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+  DISK:
+    INTERVAL: 10
+    USED:
+      GRAPH:
+        SHOW: True
+        X: 310
+        Y: 243
+        WIDTH: 131
+        HEIGHT: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 0, 0, 255
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 414
+        Y: 290
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rm
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: True
+        X: 95
+        Y: 256
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 140, 0
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+        FORMAT: "HH:mm"
+    DAY:
+      TEXT:
+        SHOW: True
+        X: 96
+        Y: 287
+        FONT: racespace/RACESPACEREGULAR-Extended.otf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 140, 0
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+        FORMAT: "yyyy/M/d"

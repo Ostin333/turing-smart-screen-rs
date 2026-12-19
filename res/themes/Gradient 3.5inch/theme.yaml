@@ -1,0 +1,223 @@
+---
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 226, 21, 103
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+
+static_text:
+  CPU_LABEL:
+    TEXT: CPU
+    X: 95
+    Y: 127
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 16
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ALIGN: center
+    ANCHOR: mt
+  GPU_USED_LABEL:
+    TEXT: USED
+    X: 385
+    Y: 59
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 16
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ALIGN: center
+    ANCHOR: mt
+  GPU_LABEL:
+    TEXT: GPU
+    X: 385
+    Y: 127
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 16
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ALIGN: center
+    ANCHOR: mt
+  RAM_LABEL:
+    TEXT: RAM
+    X: 90
+    Y: 271
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 16
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ALIGN: center
+    ANCHOR: mt
+  GPU_TEMP_LABEL:
+    TEXT: TEMP
+    X: 385
+    Y: 202
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 16
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ALIGN: center
+    ANCHOR: mt
+
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 95
+        Y: 84
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+    FREQUENCY:
+      INTERVAL: 5
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 95
+        Y: 59
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 385
+        Y: 84
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 385
+        Y: 232
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+  MEMORY:
+    INTERVAL: 5
+    VIRTUAL:
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 90
+        Y: 232
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+      USED:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 90
+        Y: 202
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+  DISK:
+    INTERVAL: 10
+    USED:
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 237
+        Y: 157
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 24
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        MIN_SIZE: 0
+        ALIGN: center
+        ANCHOR: mt
+  NET:
+    INTERVAL: 1
+    ETH:
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: False
+          X: 237
+          Y: 228
+          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+          FONT_SIZE: 14
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          MIN_SIZE: 0
+          ALIGN: center
+          ANCHOR: mt
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: False
+          X: 237
+          Y: 271
+          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+          FONT_SIZE: 14
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          MIN_SIZE: 0
+          ALIGN: center
+          ANCHOR: mt
+  DATE:
+    INTERVAL: 1
+    DAY:
+      TEXT:
+        FORMAT: yyyy/M/d
+        SHOW: True
+        X: 237
+        Y: 84
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ALIGN: center
+        ANCHOR: mt
+    HOUR:
+      TEXT:
+        FORMAT: short
+        SHOW: True
+        X: 239
+        Y: 42
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ALIGN: center
+        ANCHOR: mt

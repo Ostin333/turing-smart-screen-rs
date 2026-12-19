@@ -1,0 +1,279 @@
+---
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+
+static_text:
+  L0:
+    TEXT: CPU TEMP
+    X: 322
+    Y: 110
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  L1:
+    TEXT: CPU CLOCK
+    X: 322
+    Y: 136
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  L2:
+    TEXT: CPU FAN
+    X: 322
+    Y: 162
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  L3:
+    TEXT: GPU TEMP
+    X: 322
+    Y: 201
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  L4:
+    TEXT: GPU CLOCK
+    X: 322
+    Y: 227
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  L5:
+    TEXT: GPU FAN
+    X: 322
+    Y: 253
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 14
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  DIAL:
+    TEXT: SSD
+    X: 96
+    Y: 200
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 12
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  UL:
+    TEXT: UL
+    X: 308
+    Y: 57
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 12
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+  DL:
+    TEXT: DL
+    X: 308
+    Y: 81
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 12
+    FONT_COLOR: 150, 245, 255
+    BACKGROUND_IMAGE: background.png
+
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      RADIAL:
+        SHOW: True
+        X: 231
+        Y: 102
+        RADIUS: 31
+        WIDTH: 8
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 135
+        ANGLE_END: 45
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 130, 150, 255
+        SHOW_TEXT: True
+        SHOW_UNIT: False
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 26
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      INTERVAL: 5
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 420
+        Y: 110
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    FREQUENCY:
+      INTERVAL: 5
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 404
+        Y: 136
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    FAN_SPEED:
+      INTERVAL: 5
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 404
+        Y: 162
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+  MEMORY:
+    INTERVAL: 5
+    VIRTUAL:
+      RADIAL:
+        SHOW: True
+        X: 272
+        Y: 157
+        RADIUS: 31
+        WIDTH: 8
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 135
+        ANGLE_END: 45
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 130, 150, 255
+        SHOW_TEXT: True
+        SHOW_UNIT: False
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 26
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      RADIAL:
+        SHOW: True
+        X: 231
+        Y: 214
+        RADIUS: 31
+        WIDTH: 8
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 135
+        ANGLE_END: 45
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 130, 150, 255
+        SHOW_TEXT: True
+        SHOW_UNIT: False
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 26
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 420
+        Y: 201
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    FREQUENCY:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 404
+        Y: 227
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    FAN_SPEED:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 404
+        Y: 253
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+  DISK:
+    INTERVAL: 10
+    USED:
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 86
+        Y: 175
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 26
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+  NET:
+    INTERVAL: 1
+    WLO:
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          X: 330
+          Y: 57
+          FONT: roboto/Roboto-Bold.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          X: 330
+          Y: 81
+          FONT: roboto/Roboto-Bold.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+  DATE:
+    INTERVAL: 1
+    DAY:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 12
+        Y: 284
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 26
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        FORMAT: "yyyy/M/d"
+    HOUR:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 362
+        Y: 278
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 34
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        FORMAT: "HH : mm"

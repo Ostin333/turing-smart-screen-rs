@@ -6,6 +6,8 @@ This is a private, independent fork. It will not be merged back into the upstrea
 
 The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format as the Python version. All upstream themes work without changes. The upstream theme example images and unused CJK and emoji fonts are left out to keep the repository small.
 
+The 49 themes of the official TURZX software for the 3.5" screen are included as well (author `TURZX` in the theme list). Their artwork comes from the vendor app, through the images the Python project extracted; the layouts were rebuilt by hand to match the vendor screenshots. Values that the app has no sensor for (volume, disk temperature, per-core clocks) are left empty.
+
 ![tm-landscape theme on a 3.5" screen](docs/screenshots/display-tm-landscape.png)
 
 *The `tm-landscape` theme with live data. It uses a pure black background to limit burn-in, and shows disk read and write speeds in real time.*

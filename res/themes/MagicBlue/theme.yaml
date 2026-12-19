@@ -1,0 +1,250 @@
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: portrait
+  DISPLAY_RGB_LED: 0, 150, 255
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 320
+    HEIGHT: 480
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      RADIAL:
+        SHOW: true
+        X: 158
+        Y: 147
+        RADIUS: 108
+        WIDTH: 15
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 304
+        ANGLE_END: 54
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: true
+        BAR_COLOR: 255, 0, 255
+        SHOW_TEXT: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 36
+        FONT_COLOR: 255, 25, 105
+        BACKGROUND_IMAGE: background.png
+    FREQUENCY:
+      INTERVAL: 5
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        X: 60
+        Y: 287
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    TEMPERATURE:
+      INTERVAL: 5
+      RADIAL:
+        SHOW: true
+        X: 257
+        Y: 287
+        RADIUS: 38
+        WIDTH: 7
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 309
+        ANGLE_END: 37
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: true
+        BAR_COLOR: 255, 0, 255
+        SHOW_TEXT: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 27
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        X: 290
+        Y: 227
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 225, 238, 248
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    TEMPERATURE:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        X: 28
+        Y: 227
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 225, 238, 248
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    MEMORY_PERCENT:
+      RADIAL:
+        SHOW: true
+        X: 51
+        Y: 368
+        RADIUS: 32
+        WIDTH: 5
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 308
+        ANGLE_END: 53
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: true
+        BAR_COLOR: 255, 0, 255
+        SHOW_TEXT: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 225, 238, 248
+        BACKGROUND_IMAGE: background.png
+  MEMORY:
+    INTERVAL: 5
+    VIRTUAL:
+      GRAPH:
+        SHOW: true
+        X: 28
+        Y: 448
+        WIDTH: 114
+        HEIGHT: 11
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 0, 170, 255
+        BAR_OUTLINE: false
+        BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        X: 86
+        Y: 434
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 17
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rm
+      PERCENT_TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        X: 132
+        Y: 434
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 17
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rm
+  DISK:
+    INTERVAL: 5
+    USED:
+      RADIAL:
+        SHOW: true
+        X: 268
+        Y: 370
+        RADIUS: 32
+        WIDTH: 5
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 313
+        ANGLE_END: 58
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: true
+        BAR_COLOR: 255, 0, 255
+        SHOW_TEXT: true
+        SHOW_UNIT: false
+        MIN_SIZE: 0
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 225, 238, 248
+        BACKGROUND_IMAGE: background.png
+  NET:
+    INTERVAL: 1
+    ETH:
+      UPLOAD:
+        TEXT:
+          SHOW: true
+          X: 148
+          Y: 363
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 150, 245, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: rm
+      DOWNLOAD:
+        TEXT:
+          SHOW: true
+          X: 172
+          Y: 363
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 150, 245, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+    WLO:
+      UPLOAD:
+        TEXT:
+          SHOW: true
+          X: 148
+          Y: 363
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 150, 245, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: rm
+      DOWNLOAD:
+        TEXT:
+          SHOW: true
+          X: 172
+          Y: 363
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 12
+          FONT_COLOR: 150, 245, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+  DATE:
+    INTERVAL: 1
+    DAY:
+      TEXT:
+        FORMAT: yyyy/M/d
+        SHOW: true
+        X: 168
+        Y: 423
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 19
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+    HOUR:
+      TEXT:
+        FORMAT: HH:mm
+        SHOW: true
+        X: 217
+        Y: 452
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 150, 245, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm

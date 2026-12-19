@@ -1,0 +1,278 @@
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 255, 0, 0
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+static_text:
+  RAM:
+    TEXT: "ram"
+    X: 20
+    Y: 19
+    FONT: digital/DIGITAL-7.TTF
+    FONT_SIZE: 22
+    FONT_COLOR: 235, 235, 235
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  HDD:
+    TEXT: "hdd"
+    X: 297
+    Y: 35
+    FONT: digital/DIGITAL-7.TTF
+    FONT_SIZE: 16
+    FONT_COLOR: 235, 235, 235
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: mm
+  CPU:
+    TEXT: "cpu"
+    X: 53
+    Y: 118
+    FONT: digital/DIGITAL-7.TTF
+    FONT_SIZE: 16
+    FONT_COLOR: 160, 15, 15
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: mm
+  GPU:
+    TEXT: "gpu"
+    X: 38
+    Y: 286
+    FONT: digital/DIGITAL-7.TTF
+    FONT_SIZE: 16
+    FONT_COLOR: 235, 235, 235
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: mm
+  NETWORK:
+    TEXT: "network"
+    X: 408
+    Y: 60
+    FONT: digital/DIGITAL-7.TTF
+    FONT_SIZE: 18
+    FONT_COLOR: 235, 235, 235
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+STATS:
+  MEMORY:
+    INTERVAL: 1
+    VIRTUAL:
+      GRAPH:
+        SHOW: True
+        X: 68
+        Y: 11
+        WIDTH: 101
+        HEIGHT: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 0, 0, 255
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 180
+        Y: 22
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 30
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+      USED:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 172
+        Y: 51
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 18
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+  DISK:
+    INTERVAL: 10
+    USED:
+      RADIAL:
+        SHOW: True
+        X: 297
+        Y: 36
+        RADIUS: 28
+        WIDTH: 7
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 200, 20, 20
+        SHOW_TEXT: False
+        SHOW_UNIT: False
+        BACKGROUND_IMAGE: background.png
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 331
+        Y: 19
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 30
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+  NET:
+    INTERVAL: 1
+    WLO:
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          X: 424
+          Y: 19
+          FONT: digital/DIGITAL-7.TTF
+          FONT_SIZE: 13
+          FONT_COLOR: 235, 235, 235
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          X: 424
+          Y: 41
+          FONT: digital/DIGITAL-7.TTF
+          FONT_SIZE: 13
+          FONT_COLOR: 235, 235, 235
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      RADIAL:
+        SHOW: True
+        X: 52
+        Y: 117
+        RADIUS: 44
+        WIDTH: 18
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 170, 0, 0
+        SHOW_TEXT: False
+        SHOW_UNIT: False
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 29
+        Y: 189
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 42
+        FONT_COLOR: 160, 15, 15
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+    FREQUENCY:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 111
+        Y: 107
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 24
+        FONT_COLOR: 160, 15, 15
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+    TEMPERATURE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 98
+        Y: 152
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 160, 15, 15
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      RADIAL:
+        SHOW: True
+        X: 38
+        Y: 288
+        RADIUS: 28
+        WIDTH: 8
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 200, 20, 20
+        SHOW_TEXT: False
+        SHOW_UNIT: False
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 78
+        Y: 269
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 40
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 74
+        Y: 304
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+    MEMORY_PERCENT:
+      GRAPH:
+        SHOW: True
+        X: 160
+        Y: 257
+        WIDTH: 80
+        HEIGHT: 13
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 0, 0, 255
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png
+    MEMORY_USED:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 245
+        Y: 264
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 18
+        FONT_COLOR: 235, 235, 235
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: True
+        X: 179
+        Y: 300
+        FONT: digital/DIGITAL-7.TTF
+        FONT_SIZE: 46
+        FONT_COLOR: 10, 0, 0
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+        FORMAT: "HH:mm"

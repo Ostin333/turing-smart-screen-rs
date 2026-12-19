@@ -1,0 +1,207 @@
+---
+author: "TURZX"
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 255, 90, 0
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 85
+        Y: 70
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 46
+        FONT_COLOR: 235, 20, 20
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+      GRAPH:
+        SHOW: true
+        X: 26
+        Y: 196
+        WIDTH: 118
+        HEIGHT: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 235, 20, 20
+        BAR_OUTLINE: false
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      INTERVAL: 5
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: true
+        X: 85
+        Y: 125
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 35, 35, 35
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    FREQUENCY:
+      INTERVAL: 5
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: true
+        X: 85
+        Y: 160
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 35, 35, 35
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+  MEMORY:
+    INTERVAL: 5
+    VIRTUAL:
+      PERCENT_TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 240
+        Y: 70
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 46
+        FONT_COLOR: 10, 170, 10
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+      GRAPH:
+        SHOW: true
+        X: 181
+        Y: 196
+        WIDTH: 118
+        HEIGHT: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 10, 170, 10
+        BAR_OUTLINE: false
+        BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: true
+        SHOW_UNIT: true
+        X: 240
+        Y: 125
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 35, 35, 35
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 395
+        Y: 70
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 46
+        FONT_COLOR: 30, 40, 230
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+      GRAPH:
+        SHOW: true
+        X: 336
+        Y: 196
+        WIDTH: 118
+        HEIGHT: 14
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 30, 40, 230
+        BAR_OUTLINE: false
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: true
+        X: 395
+        Y: 125
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 35, 35, 35
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+    MEMORY_USED:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: true
+        X: 395
+        Y: 160
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 35, 35, 35
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+  DISK:
+    INTERVAL: 10
+    USED:
+      PERCENT_TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 93
+        Y: 285
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rm
+  NET:
+    INTERVAL: 1
+    WLO:
+      UPLOAD:
+        TEXT:
+          SHOW: true
+          SHOW_UNIT: false
+          X: 176
+          Y: 303
+          FONT: roboto/Roboto-Bold.ttf
+          FONT_SIZE: 11
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+      DOWNLOAD:
+        TEXT:
+          SHOW: true
+          SHOW_UNIT: false
+          X: 246
+          Y: 303
+          FONT: roboto/Roboto-Bold.ttf
+          FONT_SIZE: 11
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 395
+        Y: 262
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 32
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+        FORMAT: HH:mm
+    DAY:
+      TEXT:
+        SHOW: true
+        SHOW_UNIT: false
+        X: 395
+        Y: 292
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 15
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
+        FORMAT: yyyy/MM/dd

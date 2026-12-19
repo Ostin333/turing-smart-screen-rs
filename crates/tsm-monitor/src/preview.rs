@@ -17,6 +17,8 @@ pub fn preview_config(config: &AppConfig, theme_name: &str) -> AppConfig {
     preview.config.theme = theme_name.to_owned();
     preview.config.hw_sensors = HwSensors::Static;
     preview.display.revision = DisplayRevision::Simulated;
+    preview.config.wlo.clear();
+    preview.config.eth.clear();
     preview
 }
 

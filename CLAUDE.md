@@ -20,3 +20,7 @@ Debug and release builds of this workspace take about 5 GB together. Separate bu
 ## Commits
 
 - Do not add `Co-Authored-By` or any other Claude attribution lines to commit messages or pull request descriptions.
+
+## Themes
+
+- Creating, porting or fixing a theme: follow `.claude/skills/theme-authoring/SKILL.md` and check every theme with `scripts/compare-theme.ps1` at 2x before calling it done.

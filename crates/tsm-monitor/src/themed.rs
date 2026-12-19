@@ -58,6 +58,15 @@ pub fn formatted_value(data: &Value, value: &str, min_size: usize, unit: &str) -
     text
 }
 
+const FIXED_UNIT_RATE_MIN_SIZE: usize = 5;
+
+pub fn rate_text(data: &Value, bytes_per_second: u64) -> (String, usize) {
+    match data["RATE_UNIT"].as_str().and_then(|unit| crate::format::bytes_rate_in_unit(bytes_per_second, unit)) {
+        Some(text) => (text, FIXED_UNIT_RATE_MIN_SIZE),
+        None => (crate::format::bytes_rate_to_human(bytes_per_second), 10),
+    }
+}
+
 pub fn is_shown(data: &Value) -> bool {
     data["SHOW"].bool_or(false)
 }

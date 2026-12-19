@@ -52,6 +52,12 @@ pub fn bytes_rate_to_human(bytes: u64) -> String {
     format!("{value:.1} {symbol}/s")
 }
 
+pub fn bytes_rate_in_unit(bytes: u64, unit: &str) -> Option<String> {
+    let index = BYTE_SYMBOLS.iter().position(|symbol| symbol.eq_ignore_ascii_case(unit))?;
+    let divisor = (1u128 << ((index + 1) * 10)) as f64;
+    Some(format!("{:.1}", bytes as f64 / divisor))
+}
+
 pub fn timedelta_string(total_seconds: u64) -> String {
     let days = total_seconds / 86_400;
     let rest = total_seconds % 86_400;
@@ -91,6 +97,13 @@ mod tests {
         assert_eq!(bytes_to_human(5_368_709_120), "5.0G");
         assert_eq!(bytes_rate_to_human(1_061_000_000), "1011.8 M/s");
         assert_eq!(bytes_rate_to_human(12), "12.0 B/s");
+    }
+
+    #[test]
+    fn rate_in_fixed_unit_has_no_suffix() {
+        assert_eq!(bytes_rate_in_unit(83_886_080, "M").as_deref(), Some("80.0"));
+        assert_eq!(bytes_rate_in_unit(512, "k").as_deref(), Some("0.5"));
+        assert_eq!(bytes_rate_in_unit(1, "X"), None);
     }
 
     #[test]

@@ -3,9 +3,9 @@
 use serde_yaml_ng::Value;
 
 use super::{StatJob, StatsContext, interval_of};
-use crate::format::bytes_rate_to_human;
 use crate::history::History;
 use crate::screen::Screen;
+use crate::themed::rate_text;
 
 const GIGABYTE: u64 = 1_000_000_000;
 
@@ -29,7 +29,8 @@ impl DiskStats {
 
 fn show_throughput(screen: &Screen, theme: &Value, history: &mut History, rate: u64) {
     history.record(rate as f64, &theme["LINE_GRAPH"]);
-    screen.display_themed_value(&theme["TEXT"], Some(&bytes_rate_to_human(rate)), 10, "");
+    let (text, min_size) = rate_text(&theme["TEXT"], rate);
+    screen.display_themed_value(&theme["TEXT"], Some(&text), min_size, "");
     screen.display_themed_line_graph(&theme["LINE_GRAPH"], history.values());
 }
 

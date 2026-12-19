@@ -19,4 +19,3 @@ tracing = "0.1.44"
 tsm-core = { version = "0.1.0", path = "../tsm-core" }
 tsm-lcd = { version = "0.1.0", path = "../tsm-lcd" }
 tsm-sensors = { version = "0.1.0", path = "../tsm-sensors" }
-ureq = { version = "3.6.0", default-features = false, features = ["native-tls", "gzip"] }

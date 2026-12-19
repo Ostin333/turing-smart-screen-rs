@@ -838,7 +838,8 @@ fn preview_size(ui_size: &str) -> (f32, f32) {
 }
 
 fn geocode(city: &str, api_key: &str, language: &str) -> anyhow::Result<Vec<CityResult>> {
-    let response: serde_json::Value = ureq::get("https://api.openweathermap.org/geo/1.0/direct")
+    let response: serde_json::Value = tsm_core::http::agent(true)
+        .get("https://api.openweathermap.org/geo/1.0/direct")
         .query("q", city)
         .query("limit", "10")
         .query("appid", api_key)

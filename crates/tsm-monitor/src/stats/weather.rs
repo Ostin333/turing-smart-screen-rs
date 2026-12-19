@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::time::Duration;
-
 use chrono::{Local, Timelike};
 use serde_yaml_ng::Value;
 use tsm_core::theme::ValueExt;
@@ -10,7 +8,6 @@ use super::{StatJob, StatsContext, interval_of};
 use crate::format::capitalize;
 
 const MINIMUM_INTERVAL_SECONDS: f64 = 300.0;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 
 const SECTIONS: [(&str, &str); 5] = [
     ("TEMPERATURE", "TEXT"),
@@ -59,12 +56,7 @@ fn static_report() -> WeatherReport {
 }
 
 fn request(url: &str) -> Result<(u16, serde_json::Value), String> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .http_status_as_error(false)
-        .timeout_global(Some(REQUEST_TIMEOUT))
-        .build()
-        .into();
-    let mut response = agent.get(url).call().map_err(|error| error.to_string())?;
+    let mut response = tsm_core::http::agent(false).get(url).call().map_err(|error| error.to_string())?;
     let status = response.status().as_u16();
     let body = response.body_mut().read_to_string().map_err(|error| error.to_string())?;
     let json = serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);

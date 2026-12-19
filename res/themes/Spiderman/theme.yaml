@@ -20,23 +20,22 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 85
-        Y: 116
-        WIDTH: 50
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 255, 255, 255
+        X: 78
+        Y: 141
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 200, 205
         BACKGROUND_IMAGE: background.png
-        ALIGN: center
+        ANCHOR: ls
       GRAPH:
         SHOW: True
-        X: 357
+        X: 356
         Y: 218
         WIDTH: 106
         HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
-        BAR_COLOR: 255, 255, 255
+        BAR_COLOR: 0, 0, 255
         BAR_OUTLINE: False
         BACKGROUND_IMAGE: background.png
     TEMPERATURE:
@@ -44,117 +43,116 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 105
-        Y: 157
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 17
-        FONT_COLOR: 255, 255, 255
+        X: 133
+        Y: 171
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 240, 205, 205
         BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
     FREQUENCY:
       INTERVAL: 5
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 105
-        Y: 178
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 17
-        FONT_COLOR: 255, 255, 255
+        X: 133
+        Y: 193
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 240, 205, 205
         BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
   GPU:
     INTERVAL: 1
     PERCENTAGE:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 85
-        Y: 17
-        WIDTH: 50
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 255, 255, 255
+        X: 78
+        Y: 43
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 200, 205
         BACKGROUND_IMAGE: background.png
-        ALIGN: center
+        ANCHOR: ls
       GRAPH:
         SHOW: True
-        X: 357
+        X: 356
         Y: 181
         WIDTH: 106
         HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
-        BAR_COLOR: 255, 255, 255
+        BAR_COLOR: 0, 0, 255
         BAR_OUTLINE: False
         BACKGROUND_IMAGE: background.png
     TEMPERATURE:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 105
-        Y: 57
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 17
-        FONT_COLOR: 255, 255, 255
+        X: 133
+        Y: 72
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 240, 205, 205
         BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
     MEMORY_USED:
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 110
-        Y: 78
-        WIDTH: 90
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 17
-        FONT_COLOR: 255, 255, 255
+        SHOW_UNIT: False
+        X: 199
+        Y: 93
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 240, 205, 205
         BACKGROUND_IMAGE: background.png
-        ALIGN: right
+        ANCHOR: rs
   MEMORY:
     INTERVAL: 5
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 85
-        Y: 215
-        WIDTH: 50
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 255, 255, 255
+        X: 78
+        Y: 240
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 200, 205
         BACKGROUND_IMAGE: background.png
-        ALIGN: center
-      USED:
-        SHOW: True
-        SHOW_UNIT: True
-        X: 70
-        Y: 255
-        WIDTH: 70
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 17
-        FONT_COLOR: 255, 255, 255
-        BACKGROUND_IMAGE: background.png
-        ALIGN: right
+        ANCHOR: ls
       GRAPH:
         SHOW: True
-        X: 357
+        X: 356
         Y: 255
         WIDTH: 106
         HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
-        BAR_COLOR: 255, 255, 255
+        BAR_COLOR: 0, 0, 255
         BAR_OUTLINE: False
         BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 132
+        Y: 268
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 240, 205, 205
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
   DISK:
     INTERVAL: 10
     USED:
       GRAPH:
         SHOW: True
-        X: 357
-        Y: 291
+        X: 356
+        Y: 292
         WIDTH: 106
         HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
-        BAR_COLOR: 255, 255, 255
+        BAR_COLOR: 0, 0, 255
         BAR_OUTLINE: False
         BACKGROUND_IMAGE: background.png

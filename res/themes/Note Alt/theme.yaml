@@ -19,10 +19,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 195
+        X: 192
         Y: 74
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -32,10 +32,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 250
+        X: 251
         Y: 134
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 17
+        FONT_SIZE: 18
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -45,10 +45,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 217
+        X: 214
         Y: 104
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 130, 20, 20
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -59,10 +59,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 187
+        X: 184
         Y: 220
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -71,10 +71,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 217
+        X: 214
         Y: 250
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 130, 20, 20
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -86,7 +86,7 @@ STATS:
         X: 212
         Y: 282
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 18
+        FONT_SIZE: 19
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -97,10 +97,10 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 201
+        X: 198
         Y: 162
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -111,7 +111,7 @@ STATS:
         X: 217
         Y: 192
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 18
+        FONT_SIZE: 19
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -122,65 +122,48 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 199
+        X: 196
         Y: 342
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 22
         FONT_COLOR: 30, 20, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
           X: 70
-          Y: 426
+          Y: 427
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
+          FONT_SIZE: 15
           FONT_COLOR: 130, 20, 20
           BACKGROUND_IMAGE: background.png
           ANCHOR: mm
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: true
-          X: 162
-          Y: 426
+          X: 160
+          Y: 427
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
+          FONT_SIZE: 15
           FONT_COLOR: 130, 20, 20
           BACKGROUND_IMAGE: background.png
           ANCHOR: mm
-    WLO:
-      UPLOAD:
-        TEXT:
-          SHOW: true
-          X: 70
-          Y: 426
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 130, 20, 20
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: mm
-      DOWNLOAD:
-        TEXT:
-          SHOW: true
-          X: 162
-          Y: 426
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 130, 20, 20
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: mm
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     DAY:
       TEXT:
         FORMAT: yyyy/M/d
         SHOW: true
-        X: 315
-        Y: 426
+        X: 308
+        Y: 427
         FONT: generale-mono/GeneraleMonoA.ttf
         FONT_SIZE: 15
         FONT_COLOR: 130, 20, 20
@@ -190,10 +173,10 @@ STATS:
       TEXT:
         FORMAT: HH:mm
         SHOW: true
-        X: 315
-        Y: 449
+        X: 306
+        Y: 450
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 18
+        FONT_SIZE: 19
         FONT_COLOR: 130, 20, 20
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm

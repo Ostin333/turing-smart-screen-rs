@@ -18,6 +18,7 @@ STATS:
       INTERVAL: 1
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 103
         Y: 74
@@ -30,6 +31,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 256
         Y: 74
@@ -42,6 +44,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 417
         Y: 74
@@ -55,6 +58,7 @@ STATS:
     PERCENTAGE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 103
         Y: 224
@@ -66,6 +70,7 @@ STATS:
     TEMPERATURE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 256
         Y: 224
@@ -79,6 +84,7 @@ STATS:
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 414
         Y: 224

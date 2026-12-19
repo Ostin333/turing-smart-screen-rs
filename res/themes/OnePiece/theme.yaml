@@ -14,46 +14,46 @@ static_images:
 static_text:
   CPU:
     TEXT: "cpu"
-    X: 33
+    X: 20
     Y: 19
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 16
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 17
+    FONT_COLOR: 215, 180, 35
     BACKGROUND_IMAGE: background.png
-    ANCHOR: mm
+    ANCHOR: lm
   GPU:
     TEXT: "gpu"
-    X: 128
+    X: 114
     Y: 19
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 16
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 17
+    FONT_COLOR: 215, 180, 35
     BACKGROUND_IMAGE: background.png
-    ANCHOR: mm
+    ANCHOR: lm
   RAM:
     TEXT: "ram"
-    X: 227
+    X: 213
     Y: 19
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 16
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 17
+    FONT_COLOR: 215, 180, 35
     BACKGROUND_IMAGE: background.png
-    ANCHOR: mm
+    ANCHOR: lm
   DISK:
     TEXT: "disk"
-    X: 332
+    X: 302
     Y: 16
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 16
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 110, 110
     BACKGROUND_IMAGE: background.png
-    ANCHOR: mm
+    ANCHOR: lm
   CPUTEMP:
     TEXT: "cpu temp"
     X: 6
     Y: 156
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 13
+    FONT_SIZE: 17
     FONT_COLOR: 255, 0, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
@@ -62,7 +62,7 @@ static_text:
     X: 6
     Y: 182
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 13
+    FONT_SIZE: 17
     FONT_COLOR: 255, 0, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
@@ -71,8 +71,8 @@ static_text:
     X: 9
     Y: 210
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 13
-    FONT_COLOR: 255, 0, 0
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 110, 110
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
   UP:
@@ -80,8 +80,8 @@ static_text:
     X: 33
     Y: 266
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 15
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 18
+    FONT_COLOR: 215, 180, 35
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
   NETWORK:
@@ -89,8 +89,8 @@ static_text:
     X: 65
     Y: 263
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 15
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 18
+    FONT_COLOR: 215, 180, 35
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
   DOWN:
@@ -98,8 +98,71 @@ static_text:
     X: 143
     Y: 263
     FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 15
-    FONT_COLOR: 215, 180, 30
+    FONT_SIZE: 18
+    FONT_COLOR: 215, 180, 35
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  P1:
+    TEXT: "%"
+    X: 62
+    Y: 116
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 24
+    FONT_COLOR: 215, 180, 35
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  P2:
+    TEXT: "%"
+    X: 158
+    Y: 116
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 24
+    FONT_COLOR: 215, 180, 35
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  P3:
+    TEXT: "%"
+    X: 254
+    Y: 116
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 24
+    FONT_COLOR: 215, 180, 35
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  CPUC:
+    TEXT: "°C"
+    X: 212
+    Y: 157
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 0, 0
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  GPUC:
+    TEXT: "°C"
+    X: 212
+    Y: 183
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 0, 0
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  DPCT:
+    TEXT: "%"
+    X: 212
+    Y: 211
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 110, 110
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
+  GHZ:
+    TEXT: "ghz"
+    X: 272
+    Y: 158
+    FONT: roboto/Roboto-Bold.ttf
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 0, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
 STATS:
@@ -118,21 +181,24 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 215, 180, 30
+        CLOCKWISE: False
+        BAR_COLOR: 0, 130, 255
         SHOW_TEXT: False
         SHOW_UNIT: False
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 14
+        SHOW_UNIT: False
+        X: 57
         Y: 113
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
-        FONT_COLOR: 215, 180, 30
+        FONT: roboto/Roboto-Black.ttf
+        FONT_SIZE: 38
+        FONT_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
     TEMPERATURE:
       INTERVAL: 1
       GRAPH:
@@ -148,26 +214,28 @@ STATS:
         BACKGROUND_IMAGE: background.png
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 188
+        SHOW_UNIT: False
+        X: 208
         Y: 156
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 14
+        FONT_SIZE: 17
         FONT_COLOR: 255, 0, 0
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
     FREQUENCY:
       INTERVAL: 1
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 250
-        Y: 157
+        SHOW_UNIT: False
+        X: 262
+        Y: 156
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 14
+        FONT_SIZE: 17
         FONT_COLOR: 255, 0, 0
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
   GPU:
     INTERVAL: 1
     PERCENTAGE:
@@ -183,21 +251,24 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 215, 180, 30
+        CLOCKWISE: False
+        BAR_COLOR: 0, 130, 255
         SHOW_TEXT: False
         SHOW_UNIT: False
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 110
+        SHOW_UNIT: False
+        X: 153
         Y: 113
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
-        FONT_COLOR: 215, 180, 30
+        FONT: roboto/Roboto-Black.ttf
+        FONT_SIZE: 38
+        FONT_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
     TEMPERATURE:
       GRAPH:
         SHOW: True
@@ -212,14 +283,15 @@ STATS:
         BACKGROUND_IMAGE: background.png
       TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 188
+        SHOW_UNIT: False
+        X: 208
         Y: 182
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 14
+        FONT_SIZE: 17
         FONT_COLOR: 255, 0, 0
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
   MEMORY:
     INTERVAL: 1
     VIRTUAL:
@@ -235,21 +307,24 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 215, 180, 30
+        CLOCKWISE: False
+        BAR_COLOR: 0, 130, 255
         SHOW_TEXT: False
         SHOW_UNIT: False
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
       PERCENT_TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 209
+        SHOW_UNIT: False
+        X: 251
         Y: 113
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
-        FONT_COLOR: 215, 180, 30
+        FONT: roboto/Roboto-Black.ttf
+        FONT_SIZE: 38
+        FONT_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
   DISK:
     INTERVAL: 10
     USED:
@@ -265,10 +340,12 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 215, 180, 30
+        CLOCKWISE: False
+        BAR_COLOR: 0, 130, 255
         SHOW_TEXT: False
         SHOW_UNIT: False
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
       GRAPH:
         SHOW: True
@@ -283,37 +360,42 @@ STATS:
         BACKGROUND_IMAGE: background.png
       PERCENT_TEXT:
         SHOW: True
-        SHOW_UNIT: True
-        X: 188
+        SHOW_UNIT: False
+        X: 208
         Y: 210
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 14
-        FONT_COLOR: 215, 180, 30
+        FONT_SIZE: 17
+        FONT_COLOR: 255, 110, 110
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           X: 9
           Y: 291
-          FONT: digital/DIGITAL-7.TTF
-          FONT_SIZE: 26
-          FONT_COLOR: 215, 180, 30
+          FONT: roboto/Roboto-Black.ttf
+          FONT_SIZE: 29
+          FONT_COLOR: 215, 180, 35
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
+          MIN_SIZE: 1
+          RATE_UNIT: M
       DOWNLOAD:
         TEXT:
           SHOW: True
           X: 129
           Y: 291
-          FONT: digital/DIGITAL-7.TTF
-          FONT_SIZE: 26
-          FONT_COLOR: 215, 180, 30
+          FONT: roboto/Roboto-Black.ttf
+          FONT_SIZE: 29
+          FONT_COLOR: 215, 180, 35
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
+          MIN_SIZE: 1
+          RATE_UNIT: M
   DATE:
     INTERVAL: 1
     DAY:
@@ -321,9 +403,9 @@ STATS:
         SHOW: True
         X: 251
         Y: 263
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
-        FONT_COLOR: 215, 180, 30
+        FONT: roboto/Roboto-Black.ttf
+        FONT_SIZE: 23
+        FONT_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
         FORMAT: "yyyy/M/d"
@@ -332,9 +414,9 @@ STATS:
         SHOW: True
         X: 327
         Y: 298
-        FONT: digital/DIGITAL-7.TTF
-        FONT_SIZE: 50
-        FONT_COLOR: 215, 180, 30
+        FONT: roboto/Roboto-Black.ttf
+        FONT_SIZE: 38
+        FONT_COLOR: 215, 180, 35
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
         FORMAT: "HH:mm"

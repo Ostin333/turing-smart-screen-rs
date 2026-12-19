@@ -18,11 +18,12 @@ STATS:
       INTERVAL: 1
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
+        X: 104
         Y: 96
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -30,11 +31,12 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
+        X: 104
         Y: 70
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -42,11 +44,12 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
+        X: 104
         Y: 44
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -54,11 +57,12 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
+        X: 105
         Y: 122
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -67,44 +71,48 @@ STATS:
     PERCENTAGE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
-        Y: 270
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        X: 104
+        Y: 276
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     TEMPERATURE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
-        Y: 218
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        X: 104
+        Y: 221
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     MEMORY_USED:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
-        Y: 244
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 15
+        X: 111
+        Y: 248
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     FAN_SPEED:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 108
-        Y: 296
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        X: 105
+        Y: 302
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -113,59 +121,66 @@ STATS:
     VIRTUAL:
       USED:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 276
+        X: 273
         Y: 66
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 288
+        X: 279
         Y: 94
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 279
           Y: 170
-          FONT: roboto/Roboto-Medium.ttf
-          FONT_SIZE: 11
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 14
           FONT_COLOR: 0, 0, 0
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
       DOWNLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 279
           Y: 196
-          FONT: roboto/Roboto-Medium.ttf
-          FONT_SIZE: 11
+          FONT: generale-mono/GeneraleMonoA.ttf
+          FONT_SIZE: 14
           FONT_COLOR: 0, 0, 0
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
   DISK:
     INTERVAL: 10
     USED:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 450
+        X: 452
         Y: 70
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -174,11 +189,12 @@ STATS:
     DAY:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 238
-        Y: 274
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 17
+        X: 240
+        Y: 277
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 14
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
@@ -186,25 +202,27 @@ STATS:
     HOUR:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 368
-        Y: 177
-        FONT: roboto/Roboto-Bold.ttf
+        Y: 176
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
-        FORMAT: HH:mm
+        FORMAT: 'HH : mm'
   WEATHER:
     INTERVAL: 300
     WEATHER_DESCRIPTION:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 270
-        Y: 300
-        FONT: roboto/Roboto-Medium.ttf
-        FONT_SIZE: 15
+        X: 276
+        Y: 299
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 18
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm

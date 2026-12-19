@@ -14,73 +14,73 @@ static_text:
   CPU_LABEL:
     TEXT: "cpu"
     X: 4
-    Y: 118
-    FONT: roboto/Roboto-Bold.ttf
+    Y: 95
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 16
     FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
-    ANCHOR: lt
+    ANCHOR: lm
   RAM_LABEL:
     TEXT: "ram"
     X: 262
-    Y: 42
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
+    Y: 28
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 16
     FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
-    ANCHOR: lt
+    ANCHOR: lm
   GPU_LABEL:
     TEXT: "gpu"
-    X: 282
-    Y: 212
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
+    X: 270
+    Y: 198
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 16
     FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
-    ANCHOR: lt
+    ANCHOR: lm
   UPLOAD_LABEL:
     TEXT: "upload"
-    X: 8
+    X: 82
     Y: 22
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 19
     FONT_COLOR: 255, 30, 30
     BACKGROUND_IMAGE: background.png
-    ANCHOR: lm
+    ANCHOR: rm
   DOWNLOAD_LABEL:
     TEXT: "download"
-    X: 8
+    X: 82
     Y: 52
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 19
     FONT_COLOR: 255, 30, 30
     BACKGROUND_IMAGE: background.png
-    ANCHOR: lm
+    ANCHOR: rm
   CPU_BAR_LABEL:
     TEXT: "cpu"
-    X: 138
+    X: 136
     Y: 386
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
-    FONT_COLOR: 255, 30, 30
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 19
+    FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
   RAM_BAR_LABEL:
     TEXT: "ram"
-    X: 138
+    X: 136
     Y: 411
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
-    FONT_COLOR: 255, 30, 30
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 19
+    FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
   GPU_BAR_LABEL:
     TEXT: "gpu"
-    X: 138
+    X: 136
     Y: 436
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 17
-    FONT_COLOR: 255, 30, 30
+    FONT: geforce/GeForce-Bold.ttf
+    FONT_SIZE: 19
+    FONT_COLOR: 255, 140, 0
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
 STATS:
@@ -90,9 +90,9 @@ STATS:
       RADIAL:
         SHOW: True
         X: 98
-        Y: 180
-        RADIUS: 62
-        WIDTH: 14
+        Y: 181
+        RADIUS: 75
+        WIDTH: 22
         MIN_VALUE: 0
         MAX_VALUE: 100
         ANGLE_START: 270
@@ -103,8 +103,8 @@ STATS:
         BAR_COLOR: 255, 0, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 30
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 29
         FONT_COLOR: 255, 30, 30
         BACKGROUND_IMAGE: background.png
       GRAPH:
@@ -112,7 +112,7 @@ STATS:
         X: 30
         Y: 380
         WIDTH: 100
-        HEIGHT: 12
+        HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
         BAR_COLOR: 255, 40, 0
@@ -123,10 +123,10 @@ STATS:
     PERCENTAGE:
       RADIAL:
         SHOW: True
-        X: 230
-        Y: 291
-        RADIUS: 61
-        WIDTH: 14
+        X: 229
+        Y: 290
+        RADIUS: 79
+        WIDTH: 23
         MIN_VALUE: 0
         MAX_VALUE: 100
         ANGLE_START: 270
@@ -137,8 +137,8 @@ STATS:
         BAR_COLOR: 255, 0, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 30
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 29
         FONT_COLOR: 255, 30, 30
         BACKGROUND_IMAGE: background.png
       GRAPH:
@@ -146,7 +146,7 @@ STATS:
         X: 30
         Y: 430
         WIDTH: 100
-        HEIGHT: 12
+        HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
         BAR_COLOR: 255, 40, 0
@@ -157,10 +157,10 @@ STATS:
     VIRTUAL:
       RADIAL:
         SHOW: True
-        X: 234
-        Y: 103
-        RADIUS: 40
-        WIDTH: 12
+        X: 235
+        Y: 104
+        RADIUS: 60
+        WIDTH: 18
         MIN_VALUE: 0
         MAX_VALUE: 100
         ANGLE_START: 270
@@ -171,7 +171,7 @@ STATS:
         BAR_COLOR: 255, 0, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 26
         FONT_COLOR: 255, 30, 30
         BACKGROUND_IMAGE: background.png
@@ -180,7 +180,7 @@ STATS:
         X: 30
         Y: 405
         WIDTH: 100
-        HEIGHT: 12
+        HEIGHT: 13
         MIN_VALUE: 0
         MAX_VALUE: 100
         BAR_COLOR: 255, 40, 0
@@ -192,8 +192,8 @@ STATS:
       RADIAL:
         SHOW: True
         X: 80
-        Y: 333
-        RADIUS: 29
+        Y: 332
+        RADIUS: 31
         WIDTH: 9
         MIN_VALUE: 0
         MAX_VALUE: 100
@@ -205,21 +205,23 @@ STATS:
         BAR_COLOR: 255, 140, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 14
-        FONT_COLOR: 255, 255, 255
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 15
+        FONT_COLOR: 255, 140, 0
         BACKGROUND_IMAGE: background.png
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 100
+          RATE_UNIT: M
+          MIN_SIZE: 1
+          X: 98
           Y: 22
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 20
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 26
           FONT_COLOR: 255, 140, 0
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
@@ -227,10 +229,12 @@ STATS:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 100
+          RATE_UNIT: M
+          MIN_SIZE: 1
+          X: 98
           Y: 52
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 20
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 26
           FONT_COLOR: 255, 140, 0
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
@@ -241,20 +245,20 @@ STATS:
         SHOW: True
         FORMAT: "yyyy/M/d"
         X: 255
-        Y: 408
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 22
+        Y: 407
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 24
         FONT_COLOR: 255, 140, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
     HOUR:
       TEXT:
         SHOW: True
-        FORMAT: "HH:mm"
-        X: 255
+        FORMAT: "HH : mm"
+        X: 251
         Y: 443
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
-        FONT_COLOR: 255, 150, 100
+        FONT_COLOR: 255, 150, 90
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm

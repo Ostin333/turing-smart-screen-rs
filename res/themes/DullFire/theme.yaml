@@ -18,6 +18,7 @@ STATS:
       INTERVAL: 1
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 85
         Y: 70
@@ -41,6 +42,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 85
         Y: 125
@@ -53,6 +55,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 85
         Y: 160
@@ -66,6 +69,7 @@ STATS:
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 240
         Y: 70
@@ -87,6 +91,7 @@ STATS:
         BACKGROUND_IMAGE: background.png
       USED:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 240
         Y: 125
@@ -100,6 +105,7 @@ STATS:
     PERCENTAGE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 395
         Y: 70
@@ -122,6 +128,7 @@ STATS:
     TEMPERATURE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 395
         Y: 125
@@ -133,6 +140,7 @@ STATS:
     MEMORY_USED:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 395
         Y: 160
@@ -146,6 +154,7 @@ STATS:
     USED:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 93
         Y: 285
@@ -156,10 +165,11 @@ STATS:
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 176
           Y: 303
@@ -171,6 +181,7 @@ STATS:
       DOWNLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 246
           Y: 303
@@ -184,6 +195,7 @@ STATS:
     HOUR:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 395
         Y: 262
@@ -196,6 +208,7 @@ STATS:
     DAY:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 395
         Y: 292

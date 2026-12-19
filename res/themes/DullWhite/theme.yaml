@@ -18,6 +18,7 @@ STATS:
       INTERVAL: 1
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 110
         Y: 93
@@ -30,6 +31,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 115
         Y: 68
@@ -42,11 +44,12 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 110
+        X: 109
         Y: 117
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 17
         FONT_COLOR: 40, 40, 40
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -54,6 +57,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 103
         Y: 141
@@ -67,6 +71,7 @@ STATS:
     TEMPERATURE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 107
         Y: 232
@@ -78,17 +83,19 @@ STATS:
     MEMORY_USED:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 123
+        X: 122
         Y: 257
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 18
         FONT_COLOR: 40, 40, 40
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     PERCENTAGE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 98
         Y: 282
@@ -100,6 +107,7 @@ STATS:
     FAN_SPEED:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 103
         Y: 307
@@ -113,6 +121,7 @@ STATS:
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 270
         Y: 68
@@ -123,54 +132,61 @@ STATS:
         ANCHOR: rm
       USED:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 284
         Y: 93
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 18
         FONT_COLOR: 40, 40, 40
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
       FREE:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 283
         Y: 117
         FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
+        FONT_SIZE: 18
         FONT_COLOR: 40, 40, 40
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 245
           Y: 187
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 10
+          FONT_SIZE: 15
           FONT_COLOR: 40, 40, 40
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
       DOWNLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
           X: 286
           Y: 212
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 10
+          FONT_SIZE: 15
           FONT_COLOR: 40, 40, 40
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
   DISK:
     INTERVAL: 10
     USED:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 430
         Y: 93
@@ -184,6 +200,7 @@ STATS:
     DAY:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 332
         Y: 203
@@ -196,6 +213,7 @@ STATS:
     HOUR:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 332
         Y: 235
@@ -210,6 +228,7 @@ STATS:
     WEATHER_DESCRIPTION:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 266
         Y: 300

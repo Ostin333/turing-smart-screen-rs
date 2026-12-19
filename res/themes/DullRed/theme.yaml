@@ -15,8 +15,8 @@ static_text:
     TEXT: "UP"
     X: 150
     Y: 452
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 13
+    FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+    FONT_SIZE: 12
     FONT_COLOR: 255, 150, 150
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
@@ -24,8 +24,8 @@ static_text:
     TEXT: "DN"
     X: 150
     Y: 468
-    FONT: roboto/Roboto-Bold.ttf
-    FONT_SIZE: 13
+    FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+    FONT_SIZE: 12
     FONT_COLOR: 255, 150, 150
     BACKGROUND_IMAGE: background.png
     ANCHOR: lm
@@ -36,13 +36,14 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 77
+        MIN_SIZE: 1
+        X: 64
         Y: 97
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       GRAPH:
         SHOW: True
         X: 120
@@ -59,13 +60,14 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 74
+        MIN_SIZE: 1
+        X: 63
         Y: 83
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       GRAPH:
         SHOW: True
         X: 120
@@ -82,49 +84,53 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 80
+        MIN_SIZE: 1
+        X: 60
         Y: 52
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
     FAN_SPEED:
       INTERVAL: 5
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 74
+        MIN_SIZE: 1
+        X: 60
         Y: 129
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
   GPU:
     INTERVAL: 1
     FREQUENCY:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 79
+        MIN_SIZE: 1
+        X: 59
         Y: 272
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
     TEMPERATURE:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 74
+        MIN_SIZE: 1
+        X: 63
         Y: 304
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       GRAPH:
         SHOW: True
         X: 120
@@ -140,13 +146,14 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 76
+        MIN_SIZE: 1
+        X: 63
         Y: 318
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       GRAPH:
         SHOW: True
         X: 120
@@ -162,46 +169,50 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 73
+        MIN_SIZE: 1
+        X: 58
         Y: 347
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
   MEMORY:
     INTERVAL: 5
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 82
+        MIN_SIZE: 1
+        X: 66
         Y: 178
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       USED:
         SHOW: True
         SHOW_UNIT: False
-        X: 87
+        MIN_SIZE: 1
+        X: 70
         Y: 194
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       FREE:
         SHOW: True
         SHOW_UNIT: False
-        X: 87
+        MIN_SIZE: 1
+        X: 70
         Y: 210
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
       GRAPH:
         SHOW: True
         X: 120
@@ -219,24 +230,26 @@ STATS:
       PERCENT_TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 77
+        MIN_SIZE: 1
+        X: 63
         Y: 395
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: rm
+        ANCHOR: mm
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
+          MIN_SIZE: 1
           X: 172
           Y: 452
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+          FONT_SIZE: 12
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
@@ -244,10 +257,11 @@ STATS:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
+          MIN_SIZE: 1
           X: 172
           Y: 468
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+          FONT_SIZE: 12
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
@@ -257,10 +271,10 @@ STATS:
       TEXT:
         SHOW: True
         FORMAT: "HH:mm:ss"
-        X: 215
+        X: 225
         Y: 388
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 32
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 36
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
@@ -268,10 +282,10 @@ STATS:
       TEXT:
         SHOW: True
         FORMAT: "yyyy/M/d"
-        X: 215
-        Y: 418
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 20
+        X: 225
+        Y: 424
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 24
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
@@ -281,10 +295,11 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 82
+        MIN_SIZE: 1
+        X: 80
         Y: 436
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 13
+        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
+        FONT_SIZE: 12
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm

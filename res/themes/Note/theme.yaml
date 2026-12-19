@@ -19,11 +19,11 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 203
-        Y: 21
+        X: 204
+        Y: 23
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_SIZE: 27
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     FREQUENCY:
@@ -32,11 +32,11 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 225
+        X: 226
         Y: 90
         FONT: generale-mono/GeneraleMonoA.ttf
         FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     TEMPERATURE:
@@ -46,10 +46,10 @@ STATS:
         SHOW_UNIT: false
         MIN_SIZE: 0
         X: 192
-        Y: 56
+        Y: 57
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 140, 20, 20
+        FONT_SIZE: 27
+        FONT_COLOR: 150, 25, 25
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   GPU:
@@ -59,11 +59,11 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 203
-        Y: 122
+        X: 204
+        Y: 121
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_SIZE: 27
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     TEMPERATURE:
@@ -72,10 +72,10 @@ STATS:
         SHOW_UNIT: false
         MIN_SIZE: 0
         X: 192
-        Y: 154
+        Y: 155
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 140, 20, 20
+        FONT_SIZE: 27
+        FONT_COLOR: 150, 25, 25
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     MEMORY_USED:
@@ -83,11 +83,11 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 240
+        X: 241
         Y: 187
         FONT: generale-mono/GeneraleMonoA.ttf
         FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   MEMORY:
@@ -97,22 +97,22 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 208
-        Y: 220
+        X: 209
+        Y: 219
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_SIZE: 27
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
       USED:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 235
+        X: 236
         Y: 252
         FONT: generale-mono/GeneraleMonoA.ttf
         FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   DISK:
@@ -122,78 +122,61 @@ STATS:
         SHOW: true
         SHOW_UNIT: false
         MIN_SIZE: 0
-        X: 177
-        Y: 309
+        X: 178
+        Y: 308
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 21
-        FONT_COLOR: 25, 20, 15
+        FONT_SIZE: 23
+        FONT_COLOR: 20, 15, 10
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
-          X: 62
+          X: 57
           Y: 413
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 140, 20, 20
+          FONT_SIZE: 18
+          FONT_COLOR: 150, 25, 25
           BACKGROUND_IMAGE: background.png
           ANCHOR: mm
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: true
-          X: 143
+          X: 147
           Y: 413
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 140, 20, 20
+          FONT_SIZE: 18
+          FONT_COLOR: 150, 25, 25
           BACKGROUND_IMAGE: background.png
           ANCHOR: mm
-    WLO:
-      UPLOAD:
-        TEXT:
-          SHOW: true
-          X: 62
-          Y: 413
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 140, 20, 20
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: mm
-      DOWNLOAD:
-        TEXT:
-          SHOW: true
-          X: 143
-          Y: 413
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 140, 20, 20
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: mm
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     DAY:
       TEXT:
         FORMAT: yyyy/M/d
         SHOW: true
-        X: 313
+        X: 314
         Y: 413
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 19
-        FONT_COLOR: 140, 20, 20
+        FONT_SIZE: 21
+        FONT_COLOR: 150, 25, 25
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
     HOUR:
       TEXT:
         FORMAT: HH:mm
         SHOW: true
-        X: 308
-        Y: 443
+        X: 309
+        Y: 444
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 24
-        FONT_COLOR: 140, 20, 20
+        FONT_SIZE: 27
+        FONT_COLOR: 150, 25, 25
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm

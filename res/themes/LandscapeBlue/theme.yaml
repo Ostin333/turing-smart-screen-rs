@@ -42,6 +42,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 24
         Y: 40
@@ -54,6 +55,7 @@ STATS:
       INTERVAL: 5
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: true
         X: 240
         Y: 158
@@ -90,7 +92,8 @@ STATS:
     TEMPERATURE:
       TEXT:
         SHOW: true
-        SHOW_UNIT: true
+        MIN_SIZE: 1
+        SHOW_UNIT: false
         X: 439
         Y: 185
         FONT: roboto/Roboto-Bold.ttf
@@ -101,17 +104,19 @@ STATS:
     MEMORY_USED:
       TEXT:
         SHOW: true
-        SHOW_UNIT: true
-        X: 426
-        Y: 258
+        MIN_SIZE: 1
+        SHOW_UNIT: false
+        X: 443
+        Y: 264
         FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 12
         FONT_COLOR: 120, 225, 245
         BACKGROUND_IMAGE: background.png
-        ANCHOR: mm
+        ANCHOR: rm
     MEMORY_PERCENT:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 352
         Y: 261
@@ -136,16 +141,18 @@ STATS:
     VIRTUAL:
       USED:
         SHOW: true
-        SHOW_UNIT: true
-        X: 60
-        Y: 258
+        MIN_SIZE: 1
+        SHOW_UNIT: false
+        X: 77
+        Y: 264
         FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 12
         FONT_COLOR: 120, 225, 245
         BACKGROUND_IMAGE: background.png
-        ANCHOR: mm
+        ANCHOR: rm
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 131
         Y: 261
@@ -170,7 +177,8 @@ STATS:
     USED:
       PERCENT_TEXT:
         SHOW: true
-        SHOW_UNIT: true
+        MIN_SIZE: 1
+        SHOW_UNIT: false
         X: 45
         Y: 181
         FONT: roboto/Roboto-Bold.ttf
@@ -180,34 +188,39 @@ STATS:
         ANCHOR: mm
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
-          X: 233
+          X: 261
           Y: 279
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT_SIZE: 12
           FONT_COLOR: 120, 225, 245
           BACKGROUND_IMAGE: background.png
-          ANCHOR: lm
+          ANCHOR: rm
+          RATE_UNIT: M
       DOWNLOAD:
         TEXT:
           SHOW: true
+          MIN_SIZE: 1
           SHOW_UNIT: false
-          X: 233
+          X: 261
           Y: 297
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT_SIZE: 12
           FONT_COLOR: 120, 225, 245
           BACKGROUND_IMAGE: background.png
-          ANCHOR: lm
+          ANCHOR: rm
+          RATE_UNIT: M
   DATE:
     INTERVAL: 1
     HOUR:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 24
         Y: 70
@@ -220,6 +233,7 @@ STATS:
     DAY:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 24
         Y: 100

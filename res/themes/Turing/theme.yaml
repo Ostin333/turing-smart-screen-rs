@@ -19,22 +19,22 @@ STATS:
       INTERVAL: 1
       RADIAL:
         SHOW: True
-        X: 272
+        X: 273
         Y: 98
-        RADIUS: 53
-        WIDTH: 8
+        RADIUS: 60
+        WIDTH: 3
         MIN_VALUE: 0
         MAX_VALUE: 100
-        ANGLE_START: 135
-        ANGLE_END: 45
+        ANGLE_START: 125
+        ANGLE_END: 55
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
         CLOCKWISE: True
-        BAR_COLOR: 190, 255, 0
+        BAR_COLOR: 170, 230, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 36
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
     TEMPERATURE:
@@ -42,12 +42,13 @@ STATS:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 128
-        Y: 82
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 190, 255, 0
+        X: 144
+        Y: 95
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
   GPU:
     INTERVAL: 1
     PERCENTAGE:
@@ -55,53 +56,54 @@ STATS:
         SHOW: True
         X: 409
         Y: 98
-        RADIUS: 53
-        WIDTH: 8
+        RADIUS: 60
+        WIDTH: 3
         MIN_VALUE: 0
         MAX_VALUE: 100
-        ANGLE_START: 135
-        ANGLE_END: 45
+        ANGLE_START: 125
+        ANGLE_END: 55
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
         CLOCKWISE: True
-        BAR_COLOR: 190, 255, 0
+        BAR_COLOR: 170, 230, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 36
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
     TEMPERATURE:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 128
-        Y: 137
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 190, 255, 0
+        X: 144
+        Y: 150
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
   MEMORY:
     INTERVAL: 5
     VIRTUAL:
       RADIAL:
         SHOW: True
-        X: 272
-        Y: 238
-        RADIUS: 53
-        WIDTH: 8
+        X: 273
+        Y: 222
+        RADIUS: 60
+        WIDTH: 3
         MIN_VALUE: 0
         MAX_VALUE: 100
-        ANGLE_START: 135
-        ANGLE_END: 45
+        ANGLE_START: 125
+        ANGLE_END: 55
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
         CLOCKWISE: True
-        BAR_COLOR: 190, 255, 0
+        BAR_COLOR: 170, 230, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 36
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
   DISK:
@@ -110,55 +112,60 @@ STATS:
       PERCENT_TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 128
-        Y: 191
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 26
-        FONT_COLOR: 190, 255, 0
+        X: 144
+        Y: 203
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
+        ANCHOR: mm
       RADIAL:
         SHOW: True
         X: 409
-        Y: 238
-        RADIUS: 53
-        WIDTH: 8
+        Y: 222
+        RADIUS: 60
+        WIDTH: 3
         MIN_VALUE: 0
         MAX_VALUE: 100
-        ANGLE_START: 135
-        ANGLE_END: 45
+        ANGLE_START: 125
+        ANGLE_END: 55
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
         CLOCKWISE: True
-        BAR_COLOR: 190, 255, 0
+        BAR_COLOR: 170, 230, 0
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 34
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 36
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
-          SHOW_UNIT: False
-          X: 66
-          Y: 265
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 18
+          X: 68
+          Y: 283
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 22
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
+          ANCHOR: ls
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: True
-          SHOW_UNIT: False
-          X: 66
-          Y: 293
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 18
+          X: 68
+          Y: 311
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 22
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
+          ANCHOR: ls
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     DAY:
@@ -166,20 +173,22 @@ STATS:
         SHOW: True
         SHOW_UNIT: False
         X: 296
-        Y: 296
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 16
-        FONT_COLOR: 230, 230, 230
+        Y: 312
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 20
+        FONT_COLOR: 200, 200, 200
         BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
         FORMAT: "yyyy/M/d"
     HOUR:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 418
-        Y: 296
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 16
-        FONT_COLOR: 230, 230, 230
+        X: 470
+        Y: 312
+        FONT: geforce/GeForce-Bold.ttf
+        FONT_SIZE: 20
+        FONT_COLOR: 200, 200, 200
         BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
         FORMAT: "HH:mm"

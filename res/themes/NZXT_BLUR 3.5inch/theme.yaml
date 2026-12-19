@@ -18,8 +18,8 @@ static_text:
   CPU_MODEL:
     TEXT: 9900K
     X: 97
-    Y: 24
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    Y: 26
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 18
     FONT_COLOR: 124, 190, 243
     BACKGROUND_IMAGE: background.png
@@ -28,8 +28,8 @@ static_text:
   GPU_MODEL:
     TEXT: 3080ti
     X: 257
-    Y: 24
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    Y: 26
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 18
     FONT_COLOR: 0, 255, 64
     BACKGROUND_IMAGE: background.png
@@ -58,11 +58,11 @@ STATS:
         SHOW_UNIT: False
         X: 74
         Y: 46
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   GPU:
     INTERVAL: 1
     PERCENTAGE:
@@ -83,11 +83,11 @@ STATS:
         SHOW_UNIT: False
         X: 236
         Y: 46
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   MEMORY:
     INTERVAL: 5
     VIRTUAL:
@@ -96,11 +96,11 @@ STATS:
         SHOW_UNIT: False
         X: 74
         Y: 148
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   DISK:
     INTERVAL: 10
     USED:
@@ -109,36 +109,38 @@ STATS:
         SHOW_UNIT: False
         X: 236
         Y: 148
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 72
-          Y: 256
-          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-          FONT_SIZE: 13
+          X: 76
+          Y: 253
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 28
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
-          MIN_SIZE: 0
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 232
-          Y: 256
-          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-          FONT_SIZE: 13
+          X: 236
+          Y: 253
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 28
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
-          MIN_SIZE: 0
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     HOUR:
@@ -147,8 +149,8 @@ STATS:
         SHOW: True
         X: 350
         Y: 56
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 31
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 27
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1

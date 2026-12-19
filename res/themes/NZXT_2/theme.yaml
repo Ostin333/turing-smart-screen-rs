@@ -19,7 +19,7 @@ static_text:
     TEXT: CPU
     X: 98
     Y: 26
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
     FONT_COLOR: 255, 255, 255
     BACKGROUND_IMAGE: background.png
@@ -29,7 +29,7 @@ static_text:
     TEXT: GPU
     X: 248
     Y: 26
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
     FONT_COLOR: 255, 255, 255
     BACKGROUND_IMAGE: background.png
@@ -39,7 +39,7 @@ static_text:
     TEXT: RAM
     X: 98
     Y: 134
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
     FONT_COLOR: 255, 255, 255
     BACKGROUND_IMAGE: background.png
@@ -49,7 +49,7 @@ static_text:
     TEXT: SSD
     X: 248
     Y: 134
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
     FONT_COLOR: 255, 255, 255
     BACKGROUND_IMAGE: background.png
@@ -58,18 +58,18 @@ static_text:
   UP_LABEL:
     TEXT: UP
     X: 98
-    Y: 239
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    Y: 227
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
-    FONT_COLOR: 255, 255, 255
+    FONT_COLOR: 40, 40, 40
     BACKGROUND_IMAGE: background.png
     ALIGN: center
     ANCHOR: mt
   DOWN_LABEL:
     TEXT: DOWN
     X: 248
-    Y: 239
-    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    Y: 227
+    FONT: geforce/GeForce-Bold.ttf
     FONT_SIZE: 14
     FONT_COLOR: 255, 255, 255
     BACKGROUND_IMAGE: background.png
@@ -98,11 +98,11 @@ STATS:
         SHOW_UNIT: False
         X: 78
         Y: 42
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   GPU:
     INTERVAL: 1
     PERCENTAGE:
@@ -123,11 +123,11 @@ STATS:
         SHOW_UNIT: False
         X: 228
         Y: 42
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 30
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   MEMORY:
     INTERVAL: 5
     VIRTUAL:
@@ -136,11 +136,11 @@ STATS:
         SHOW_UNIT: False
         X: 78
         Y: 152
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 32
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   DISK:
     INTERVAL: 10
     USED:
@@ -149,36 +149,38 @@ STATS:
         SHOW_UNIT: False
         X: 228
         Y: 152
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT: geforce/GeForce-Bold.ttf
         FONT_SIZE: 32
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 74
-          Y: 255
-          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 255, 255, 255
+          X: 80
+          Y: 252
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 26
+          FONT_COLOR: 40, 40, 40
           BACKGROUND_IMAGE: background.png
-          MIN_SIZE: 0
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: True
           SHOW_UNIT: False
-          X: 226
-          Y: 255
-          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-          FONT_SIZE: 12
+          X: 232
+          Y: 252
+          FONT: geforce/GeForce-Bold.ttf
+          FONT_SIZE: 26
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
-          MIN_SIZE: 0
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     HOUR:
@@ -186,9 +188,9 @@ STATS:
         FORMAT: short
         SHOW: True
         X: 368
-        Y: 60
-        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
-        FONT_SIZE: 31
+        Y: 63
+        FONT: generale-mono/GeneraleMonoA.ttf
+        FONT_SIZE: 27
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        MIN_SIZE: 0
+        MIN_SIZE: 1

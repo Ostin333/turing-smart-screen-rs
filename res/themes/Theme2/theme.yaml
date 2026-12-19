@@ -150,48 +150,31 @@ STATS:
         ANCHOR: rm
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
-          X: 124
+          X: 123
           Y: 402
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT_SIZE: 14
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: true
-          X: 124
+          X: 123
           Y: 423
           FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
+          FONT_SIZE: 14
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
-    WLO:
-      UPLOAD:
-        TEXT:
-          SHOW: true
-          X: 124
-          Y: 402
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
-          FONT_COLOR: 255, 255, 255
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: rm
-      DOWNLOAD:
-        TEXT:
-          SHOW: true
-          X: 124
-          Y: 423
-          FONT: roboto/Roboto-Bold.ttf
-          FONT_SIZE: 13
-          FONT_COLOR: 255, 255, 255
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: rm
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     DAY:

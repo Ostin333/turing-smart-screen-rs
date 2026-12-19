@@ -22,7 +22,7 @@ STATS:
         X: 160
         Y: 150
         FONT: generale-mono/GeneraleMonoA.ttf
-        FONT_SIZE: 38
+        FONT_SIZE: 34
         FONT_COLOR: 255, 25, 105
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
@@ -161,48 +161,31 @@ STATS:
         BACKGROUND_IMAGE: background.png
   NET:
     INTERVAL: 1
-    ETH:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: true
-          X: 156
+          X: 152
           Y: 402
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
+          FONT_SIZE: 14
           FONT_COLOR: 110, 228, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          RATE_UNIT: M
+          MIN_SIZE: 1
       DOWNLOAD:
         TEXT:
           SHOW: true
-          X: 164
+          X: 168
           Y: 402
           FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
+          FONT_SIZE: 14
           FONT_COLOR: 110, 228, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: lm
-    WLO:
-      UPLOAD:
-        TEXT:
-          SHOW: true
-          X: 156
-          Y: 402
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 110, 228, 255
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: rm
-      DOWNLOAD:
-        TEXT:
-          SHOW: true
-          X: 164
-          Y: 402
-          FONT: generale-mono/GeneraleMonoA.ttf
-          FONT_SIZE: 12
-          FONT_COLOR: 110, 228, 255
-          BACKGROUND_IMAGE: background.png
-          ANCHOR: lm
+          RATE_UNIT: M
+          MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     DAY:

@@ -18,11 +18,12 @@ STATS:
       INTERVAL: 1
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 150
-        Y: 13
+        Y: 12
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 12
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -46,11 +47,12 @@ STATS:
     PERCENTAGE:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 459
         Y: 172
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 12
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -74,11 +76,12 @@ STATS:
     VIRTUAL:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 299
         Y: 172
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 12
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -102,11 +105,12 @@ STATS:
     USED:
       PERCENT_TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
-        X: 66
-        Y: 270
+        X: 65
+        Y: 269
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 12
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
@@ -115,11 +119,12 @@ STATS:
     DAY:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 10
-        Y: 196
+        Y: 198
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 14
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
@@ -127,25 +132,13 @@ STATS:
     HOUR:
       TEXT:
         SHOW: true
+        MIN_SIZE: 1
         SHOW_UNIT: false
         X: 10
-        Y: 214
+        Y: 220
         FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 14
+        FONT_SIZE: 16
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
         FORMAT: HH:mm
-  WEATHER:
-    INTERVAL: 300
-    WEATHER_DESCRIPTION:
-      TEXT:
-        SHOW: true
-        SHOW_UNIT: false
-        X: 52
-        Y: 285
-        FONT: fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.otf
-        FONT_SIZE: 12
-        FONT_COLOR: 255, 255, 255
-        BACKGROUND_IMAGE: background.png
-        ANCHOR: lm

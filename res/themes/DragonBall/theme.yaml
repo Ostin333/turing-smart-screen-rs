@@ -19,7 +19,7 @@ STATS:
         SHOW: True
         X: 254
         Y: 21
-        FONT: roboto/Roboto-Bold.ttf
+        FONT: roboto-mono/RobotoMono-Bold.ttf
         FONT_SIZE: 16
         FONT_COLOR: 20, 20, 20
         BACKGROUND_IMAGE: background.png
@@ -30,8 +30,8 @@ STATS:
         SHOW: True
         X: 265
         Y: 48
-        FONT: roboto/Roboto-Bold.ttf
-        FONT_SIZE: 24
+        FONT: roboto-mono/RobotoMono-Bold.ttf
+        FONT_SIZE: 23
         FONT_COLOR: 20, 20, 20
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
@@ -49,6 +49,7 @@ STATS:
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: lm
+        MIN_SIZE: 1
     PERCENTAGE:
       INTERVAL: 1
       GRAPH:
@@ -75,6 +76,7 @@ STATS:
         FONT_COLOR: 255, 230, 200
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
+        MIN_SIZE: 1
   MEMORY:
     INTERVAL: 1
     VIRTUAL:
@@ -88,6 +90,7 @@ STATS:
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
+        MIN_SIZE: 1
       GRAPH:
         SHOW: True
         X: 165
@@ -124,3 +127,4 @@ STATS:
         FONT_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
+        MIN_SIZE: 1

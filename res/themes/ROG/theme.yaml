@@ -11,6 +11,16 @@ static_images:
     Y: 0
     WIDTH: 480
     HEIGHT: 320
+static_text:
+  DISK_LETTER:
+    TEXT: "C:"
+    X: 162
+    Y: 253
+    FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+    FONT_SIZE: 17
+    FONT_COLOR: 255, 255, 255
+    BACKGROUND_IMAGE: background.png
+    ANCHOR: lm
 STATS:
   CPU:
     PERCENTAGE:
@@ -27,26 +37,29 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 255, 255, 255
+        CLOCKWISE: False
+        BAR_COLOR: 247, 77, 66
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 22
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 27
         FONT_COLOR: 255, 255, 255
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
     FREQUENCY:
       INTERVAL: 1
       TEXT:
         SHOW: True
         SHOW_UNIT: False
-        X: 159
-        Y: 94
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        X: 185
+        Y: 93
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
     TEMPERATURE:
       INTERVAL: 1
       GRAPH:
@@ -65,11 +78,12 @@ STATS:
         SHOW_UNIT: False
         X: 172
         Y: 154
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
+        MIN_SIZE: 1
   GPU:
     INTERVAL: 1
     PERCENTAGE:
@@ -85,13 +99,15 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 255, 255, 255
+        CLOCKWISE: False
+        BAR_COLOR: 247, 77, 66
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 22
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 27
         FONT_COLOR: 255, 255, 255
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
     TEMPERATURE:
       GRAPH:
@@ -110,22 +126,24 @@ STATS:
         SHOW_UNIT: False
         X: 439
         Y: 24
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
+        MIN_SIZE: 1
     MEMORY_USED:
       TEXT:
         SHOW: True
         SHOW_UNIT: False
         X: 297
         Y: 113
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 13
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
+        MIN_SIZE: 1
   MEMORY:
     INTERVAL: 1
     VIRTUAL:
@@ -141,55 +159,62 @@ STATS:
         ANGLE_END: 270
         ANGLE_STEPS: 1
         ANGLE_SEP: 0
-        CLOCKWISE: True
-        BAR_COLOR: 255, 255, 255
+        CLOCKWISE: False
+        BAR_COLOR: 247, 77, 66
         SHOW_TEXT: True
         SHOW_UNIT: False
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 18
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 23
         FONT_COLOR: 255, 255, 255
+        DRAW_BAR_BACKGROUND: True
+        BAR_BACKGROUND_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
       TOTAL:
         SHOW: True
         SHOW_UNIT: True
-        X: 122
+        X: 153
         Y: 191
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 13
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
-        ANCHOR: lm
+        ANCHOR: rm
+        MIN_SIZE: 1
   NET:
     INTERVAL: 1
-    WLO:
+    ALL:
       UPLOAD:
         TEXT:
           SHOW: True
           X: 210
           Y: 211
-          FONT: racespace/RACESPACEREGULAR-Extended.otf
-          FONT_SIZE: 11
+          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+          FONT_SIZE: 12
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          MIN_SIZE: 1
+          RATE_UNIT: M
       DOWNLOAD:
         TEXT:
           SHOW: True
           X: 266
           Y: 211
-          FONT: racespace/RACESPACEREGULAR-Extended.otf
-          FONT_SIZE: 11
+          FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+          FONT_SIZE: 12
           FONT_COLOR: 255, 255, 255
           BACKGROUND_IMAGE: background.png
           ANCHOR: rm
+          MIN_SIZE: 1
+          RATE_UNIT: M
   DISK:
     INTERVAL: 10
     USED:
       GRAPH:
         SHOW: True
-        X: 175
+        X: 181
         Y: 247
-        WIDTH: 103
+        WIDTH: 97
         HEIGHT: 14
         MIN_VALUE: 0
         MAX_VALUE: 100
@@ -201,11 +226,12 @@ STATS:
         SHOW_UNIT: False
         X: 251
         Y: 291
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: rm
+        MIN_SIZE: 1
   DATE:
     INTERVAL: 1
     HOUR:
@@ -213,8 +239,8 @@ STATS:
         SHOW: True
         X: 418
         Y: 191
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm
@@ -224,8 +250,8 @@ STATS:
         SHOW: True
         X: 418
         Y: 211
-        FONT: racespace/RACESPACEREGULAR-Extended.otf
-        FONT_SIZE: 14
+        FONT: jetbrains-mono/JetBrainsMono-Bold.ttf
+        FONT_SIZE: 17
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
         ANCHOR: mm

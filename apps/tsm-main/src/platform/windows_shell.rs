@@ -9,7 +9,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification};
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW, MSG, PostQuitMessage,
+    ChangeWindowMessageFilterEx, CreateWindowExW, DefWindowProcW, MSGFLT_ALLOW, DestroyWindow, DispatchMessageW, GetMessageW, MSG, PostQuitMessage,
     PBT_APMRESUMEAUTOMATIC, PBT_APMSUSPEND, PostThreadMessageW, RegisterClassW, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLOSE,
     WM_DESTROY, WM_ENDSESSION, WM_POWERBROADCAST, WM_QUERYENDSESSION, WM_WTSSESSION_CHANGE, WNDCLASSW, CW_USEDEFAULT,
 };
@@ -67,6 +67,10 @@ unsafe extern "system" fn window_procedure(hwnd: HWND, message: u32, wparam: WPA
             LRESULT(0)
         }
         WM_CLOSE => {
+            tracing::info!("Asked to stop by another process");
+            if let Some(app) = APP.get() {
+                app.clean_stop();
+            }
             unsafe {
                 let _ = DestroyWindow(hwnd);
             }
@@ -116,6 +120,9 @@ pub fn run(app: Arc<App>) -> Result<()> {
     MAIN_THREAD_ID.store(unsafe { GetCurrentThreadId() }, Ordering::SeqCst);
     match create_event_window() {
         Ok(window) => {
+            if let Err(error) = unsafe { ChangeWindowMessageFilterEx(window, WM_CLOSE, MSGFLT_ALLOW, None) } {
+                tracing::warn!("Settings will not be able to stop the monitor cleanly: {error}");
+            }
             if let Err(error) = unsafe { WTSRegisterSessionNotification(window, NOTIFY_FOR_THIS_SESSION) } {
                 tracing::warn!("Cannot watch for the computer being locked: {error}");
             }

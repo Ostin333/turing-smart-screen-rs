@@ -56,6 +56,7 @@ pub fn set_autostart(enabled: bool, hardware_access: bool) -> Result<()> {
 }
 
 pub fn stop_running_monitor() {
+    monitor_window::close_all_and_wait(Duration::from_secs(8));
     if elevated_task::exists() {
         elevated_task::end();
     }
@@ -393,4 +394,50 @@ mod elevation {
     pub fn run_as_admin(_program: &Path, _arguments: &str, _directory: &Path, _wait: bool) -> Result<u32> {
         bail!("Administrator elevation is only supported on Windows")
     }
+}
+
+#[cfg(windows)]
+mod monitor_window {
+    use std::time::{Duration, Instant};
+
+    use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, PostMessageW, WM_CLOSE};
+    use windows::core::w;
+
+    fn find_after(previous: Option<HWND>) -> Option<HWND> {
+        unsafe { FindWindowExW(None, previous, w!("turingEventWndClass"), w!("turingEventWnd")) }.ok()
+    }
+
+    fn any_open() -> bool {
+        find_after(None).is_some()
+    }
+
+    pub fn close_all_and_wait(timeout: Duration) {
+        let mut previous = None;
+        let mut asked = false;
+        while let Some(window) = find_after(previous) {
+            unsafe {
+                asked |= PostMessageW(Some(window), WM_CLOSE, WPARAM(0), LPARAM(0)).is_ok();
+            }
+            previous = Some(window);
+        }
+        if !asked {
+            return;
+        }
+        tracing::info!("Asked the running monitor to stop");
+        let deadline = Instant::now() + timeout;
+        while any_open() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        if any_open() {
+            tracing::warn!("The running monitor did not stop in {}s, ending it", timeout.as_secs());
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod monitor_window {
+    use std::time::Duration;
+
+    pub fn close_all_and_wait(_timeout: Duration) {}
 }

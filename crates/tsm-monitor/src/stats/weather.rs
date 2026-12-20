@@ -64,53 +64,58 @@ fn request(url: &str) -> Result<(u16, serde_json::Value), String> {
 }
 
 fn parse_current(data: &serde_json::Value, degree: &str) -> Option<WeatherReport> {
-    let current = data.get("current")?;
+    let main = data.get("main")?;
     let now = Local::now();
     Some(WeatherReport {
-        temperature: Some(format!("{:.1}{degree}", current.get("temp")?.as_f64()?)),
-        felt: Some(format!("({:.1}{degree})", current.get("feels_like")?.as_f64()?)),
-        description: Some(capitalize(current.get("weather")?.get(0)?.get("description")?.as_str()?)),
-        humidity: Some(format!("{:.0}%", current.get("humidity")?.as_f64()?)),
+        temperature: Some(format!("{:.1}{degree}", main.get("temp")?.as_f64()?)),
+        felt: Some(format!("({:.1}{degree})", main.get("feels_like")?.as_f64()?)),
+        description: Some(capitalize(data.get("weather")?.get(0)?.get("description")?.as_str()?)),
+        humidity: Some(format!("{:.0}%", main.get("humidity")?.as_f64()?)),
         time: Some(format!("@{:02}:{:02}", now.hour(), now.minute())),
     })
+}
+
+fn problem(message: &str) -> WeatherReport {
+    WeatherReport { description: Some(message.to_owned()), ..Default::default() }
+}
+
+fn status_problem(status: u16) -> &'static str {
+    match status {
+        401 => "Weather: API key not working",
+        404 => "Weather: location not found",
+        429 => "Weather: too many requests",
+        _ => "Weather: service unavailable",
+    }
 }
 
 fn fetch_report(context: &StatsContext) -> WeatherReport {
     let config = &context.config.config;
     if config.weather_api_key.is_empty() {
         tracing::warn!("No OpenWeatherMap API key provided in config.yaml");
-        return WeatherReport { description: Some("No OpenWeatherMap API key".to_owned()), ..Default::default() };
+        return problem("No OpenWeatherMap API key");
     }
     let degree = degree_symbol(&config.weather_units);
     let url = format!(
-        "https://api.openweathermap.org/data/3.0/onecall?lat={}&lon={}&exclude=minutely,hourly,daily,alerts&appid={}&units={}&lang={}",
+        "https://api.openweathermap.org/data/2.5/weather?lat={}&lon={}&appid={}&units={}&lang={}",
         config.weather_latitude,
         config.weather_longitude,
-        config.weather_api_key,
+        config.weather_api_key.trim(),
         config.weather_units,
         config.weather_language
     );
     match request(&url) {
         Ok((200, data)) => parse_current(&data, degree).unwrap_or_else(|| {
             tracing::error!("Error fetching OpenWeatherMap API: unexpected response format");
-            WeatherReport {
-                description: Some("Error fetching OpenWeatherMap API".to_owned()),
-                ..Default::default()
-            }
+            problem("Weather: unexpected answer")
         }),
         Ok((status, data)) => {
-            tracing::error!("Error {status} fetching OpenWeatherMap API:");
-            WeatherReport {
-                description: data.get("message").and_then(|message| message.as_str()).map(str::to_owned),
-                ..Default::default()
-            }
+            let message = data.get("message").and_then(|message| message.as_str()).unwrap_or_default();
+            tracing::error!("Error {status} fetching OpenWeatherMap API: {message}");
+            problem(status_problem(status))
         }
         Err(error) => {
             tracing::error!("Error fetching OpenWeatherMap API: {error}");
-            WeatherReport {
-                description: Some("Error fetching OpenWeatherMap API".to_owned()),
-                ..Default::default()
-            }
+            problem("Weather: no connection")
         }
     }
 }

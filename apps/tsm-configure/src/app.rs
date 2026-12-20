@@ -31,6 +31,8 @@ use crate::platform;
 const AUTOMATIC_DETECTION: &str = "Automatic detection";
 const NONE: &str = "None";
 const CONTROL_WIDTH: f32 = 260.0;
+const CITY_SEARCH_DELAY: std::time::Duration = std::time::Duration::from_millis(300);
+const CITY_SEARCH_MIN_CHARS: usize = 2;
 const THEME_GRID_GAP: f32 = spacing::S;
 const THUMBNAIL_PIXEL_SCALE: f32 = 1.5;
 const THUMBNAIL_BATCH: usize = 8;
@@ -105,6 +107,8 @@ pub struct ConfigureWindow {
     longitude_input: Entity<InputState>,
     city_input: Entity<InputState>,
     city_results: Vec<CityResult>,
+    city_search_generation: u64,
+    picked_city: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -254,10 +258,10 @@ impl ConfigureWindow {
                 this.settings.brightness = value.end().round() as u8;
                 cx.notify();
             }),
-            cx.subscribe_in(&city_input, window, |this, _, event: &InputEvent, window, cx| {
-                if let InputEvent::PressEnter { .. } = event {
-                    this.search_city(window, cx);
-                }
+            cx.subscribe_in(&city_input, window, |this, _, event: &InputEvent, _, cx| match event {
+                InputEvent::PressEnter { .. } => this.search_city(std::time::Duration::ZERO, cx),
+                InputEvent::Change => this.search_city(CITY_SEARCH_DELAY, cx),
+                _ => {}
             }),
         ];
         for simple in [&com_select, &orientation_select, &sensors_select, &ethernet_select, &wifi_select, &fan_select, &units_select, &language_select] {
@@ -309,6 +313,8 @@ impl ConfigureWindow {
             longitude_input,
             city_input,
             city_results: Vec::new(),
+            city_search_generation: 0,
+            picked_city: None,
             _subscriptions: subscriptions,
         };
         this.load_preview();
@@ -554,31 +560,38 @@ impl ConfigureWindow {
         cx.notify();
     }
 
-    fn search_city(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        self.collect_inputs(cx);
-        self.collect_selects(cx);
-        let city = self.city_input.read(cx).value().to_string();
-        let api_key = self.settings.weather_api_key.clone();
-        let language = self.settings.weather_language.clone();
-        if api_key.trim().is_empty() {
-            self.status = Some((Severity::Warning, "Enter your OpenWeatherMap API key first".into()));
+    fn search_city(&mut self, delay: std::time::Duration, cx: &mut Context<Self>) {
+        self.city_search_generation += 1;
+        let generation = self.city_search_generation;
+        let query = self.city_input.read(cx).value().trim().to_string();
+        if self.picked_city.as_deref() == Some(query.as_str()) {
+            return;
+        }
+        self.picked_city = None;
+        if query.chars().count() < CITY_SEARCH_MIN_CHARS {
+            self.city_results.clear();
             cx.notify();
             return;
         }
-        let task = cx.background_executor().spawn(async move { geocode(&city, &api_key, &language) });
+        self.collect_selects(cx);
+        let language = self.settings.weather_language.clone();
         cx.spawn(async move |this, cx| {
-            let result = task.await;
+            cx.background_executor().timer(delay).await;
+            let still_current = this.update(cx, |this, _| this.city_search_generation == generation).unwrap_or(false);
+            if !still_current {
+                return;
+            }
+            let result = cx.background_executor().spawn(async move { geocode(&query, &language) }).await;
             let _ = this.update(cx, |this, cx| {
+                if this.city_search_generation != generation {
+                    return;
+                }
                 match result {
-                    Ok(results) if results.is_empty() => {
-                        this.status = Some((Severity::Warning, "No city found with this name".into()));
+                    Ok(results) => this.city_results = results,
+                    Err(error) => {
                         this.city_results.clear();
+                        this.status = Some((Severity::Error, format!("Cannot search cities: {error:#}").into()));
                     }
-                    Ok(results) => {
-                        this.status = None;
-                        this.city_results = results;
-                    }
-                    Err(error) => this.status = Some((Severity::Error, format!("{error:#}").into())),
                 }
                 cx.notify();
             });
@@ -589,7 +602,11 @@ impl ConfigureWindow {
     fn pick_city(&mut self, city: CityResult, window: &mut Window, cx: &mut Context<Self>) {
         self.latitude_input.update(cx, |state, cx| state.set_value(city.latitude.to_string(), window, cx));
         self.longitude_input.update(cx, |state, cx| state.set_value(city.longitude.to_string(), window, cx));
+        self.picked_city = Some(city.label.to_string());
+        self.city_input.update(cx, |state, cx| state.set_value(city.label.to_string(), window, cx));
+        self.city_search_generation += 1;
         self.city_results.clear();
+        self.status = Some((Severity::Success, format!("Weather location set to {}", city.label).into()));
         cx.notify();
     }
 
@@ -900,7 +917,7 @@ impl ConfigureWindow {
                     .child(
                         SettingsCard::new("api-key", "OpenWeatherMap API key")
                             .icon(IconName::Settings2)
-                            .description("Needs the One Call API 3.0 subscription (1000 free calls a day)")
+                            .description("A free key is enough. A new key can take up to two hours to start working")
                             .control(div().w(px(CONTROL_WIDTH)).child(Input::new(&self.api_key_input).mask_toggle()))
                             .footer(
                                 Button::new("get-api-key")
@@ -912,16 +929,9 @@ impl ConfigureWindow {
                     .child(
                         SettingsCard::new("city", "Find location by city")
                             .icon(IconName::Search)
+                            .description("Start typing a city name and pick it from the suggestions")
                             .control(
-                                h_flex()
-                                    .w(px(CONTROL_WIDTH))
-                                    .gap(px(spacing::S))
-                                    .child(div().flex_1().child(Input::new(&self.city_input)))
-                                    .child(
-                                        Button::new("search-city")
-                                            .icon(IconName::Search)
-                                            .on_click(cx.listener(|this, _, window, cx| this.search_city(window, cx))),
-                                    ),
+                                div().w(px(CONTROL_WIDTH)).child(Input::new(&self.city_input)),
                             ),
                     )
                     .children(results)
@@ -1087,29 +1097,41 @@ fn preview_size(ui_size: &str) -> (f32, f32) {
     (width as f32 * scale, height as f32 * scale)
 }
 
-fn geocode(city: &str, api_key: &str, language: &str) -> anyhow::Result<Vec<CityResult>> {
+fn geocoding_language(weather_language: &str) -> &str {
+    match weather_language {
+        "ua" => "uk",
+        "cz" => "cs",
+        "kr" => "ko",
+        "la" => "lv",
+        "se" => "sv",
+        "zh_cn" | "zh_tw" => "zh",
+        "pt_br" => "pt",
+        other => other,
+    }
+}
+
+fn geocode(city: &str, weather_language: &str) -> anyhow::Result<Vec<CityResult>> {
     let response: serde_json::Value = tsm_core::http::agent(true)
-        .get("https://api.openweathermap.org/geo/1.0/direct")
-        .query("q", city)
-        .query("limit", "10")
-        .query("appid", api_key)
-        .query("lang", language)
+        .get("https://geocoding-api.open-meteo.com/v1/search")
+        .query("name", city)
+        .query("count", "8")
+        .query("language", geocoding_language(weather_language))
+        .query("format", "json")
         .call()?
         .body_mut()
         .read_json()?;
-    let entries = response.as_array().cloned().unwrap_or_default();
+    let entries = response["results"].as_array().cloned().unwrap_or_default();
     Ok(entries
         .into_iter()
         .filter_map(|entry| {
-            let name = entry["local_names"][language].as_str().or_else(|| entry["name"].as_str())?.to_owned();
-            let parts: Vec<String> = [Some(name), entry["state"].as_str().map(str::to_owned), entry["country"].as_str().map(str::to_owned)]
-                .into_iter()
-                .flatten()
+            let parts: Vec<String> = ["name", "admin1", "country"]
+                .iter()
+                .filter_map(|key| entry[*key].as_str().map(str::to_owned))
                 .collect();
             Some(CityResult {
                 label: parts.join(", ").into(),
-                latitude: entry["lat"].as_f64()?,
-                longitude: entry["lon"].as_f64()?,
+                latitude: entry["latitude"].as_f64()?,
+                longitude: entry["longitude"].as_f64()?,
             })
         })
         .collect())

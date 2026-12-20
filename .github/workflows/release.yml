@@ -18,9 +18,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-release
+          save-if: false
 
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --workspace --release
 
       - name: Build
         run: cargo build --release

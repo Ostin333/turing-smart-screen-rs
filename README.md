@@ -18,7 +18,7 @@ On top of that come 16 new modern designs, each in dark and light, landscape and
 
 1. Open the [Releases](https://github.com/Ostin333/turing-smart-screen-rs/releases) page and download `TuringSystemMonitor-Setup-<version>.exe`.
 2. Run it. Choose where to install it (by default a folder in your user profile, so no administrator rights are needed) and tick whether you want a shortcut in the Start menu and on the desktop.
-3. At the end the app opens. Pick your screen model and theme, then press **Save and run**.
+3. At the end the app opens. Pick your screen model and theme, then press **Apply**. The screen updates right away; close the window when you are done.
 4. To start the monitor with Windows, turn on **Start automatically when I sign in** on the Startup page.
 
 The app then lives in the tray, next to the clock. Right-click its icon to open **Settings**, the **Theme editor**, or **Exit**.

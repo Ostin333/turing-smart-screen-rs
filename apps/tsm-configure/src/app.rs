@@ -543,19 +543,15 @@ impl ConfigureWindow {
         }
     }
 
-    fn save_and_run(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.save(cx) {
-            cx.notify();
-            return;
+    fn apply(&mut self, cx: &mut Context<Self>) {
+        if self.save(cx) {
+            platform::stop_running_monitor();
+            self.status = Some(match platform::start_monitor(platform::needs_hardware_access(self.settings.hw_sensors)) {
+                Ok(()) => (Severity::Success, "Applied to the screen".into()),
+                Err(error) => (Severity::Error, format!("{error:#}").into()),
+            });
         }
-        platform::stop_running_monitor();
-        match platform::start_monitor(platform::needs_hardware_access(self.settings.hw_sensors)) {
-            Ok(()) => window.remove_window(),
-            Err(error) => {
-                self.status = Some((Severity::Error, format!("{error:#}").into()));
-                cx.notify();
-            }
-        }
+        cx.notify();
     }
 
     fn search_city(&mut self, _: &mut Window, cx: &mut Context<Self>) {
@@ -1033,18 +1029,10 @@ impl Render for ConfigureWindow {
                         bar.leading(InfoBar::new(severity, message))
                     })
                     .trailing(
-                        Button::new("save")
-                            .label("Save")
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.save(cx);
-                                cx.notify();
-                            })),
-                    )
-                    .trailing(
-                        Button::new("save-and-run")
+                        Button::new("apply")
                             .primary()
-                            .label("Save and run")
-                            .on_click(cx.listener(|this, _, window, cx| this.save_and_run(window, cx))),
+                            .label("Apply")
+                            .on_click(cx.listener(|this, _, _, cx| this.apply(cx))),
                     ),
             )
     }

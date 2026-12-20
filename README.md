@@ -8,7 +8,7 @@ The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format a
 
 The 49 themes of the official TURZX software for the 3.5" screen are included as well (author `TURZX` in the theme list). Their artwork comes from the vendor app, through the images the Python project extracted; the layouts were rebuilt by hand to match the vendor screenshots. Values that the app has no sensor for (volume, disk temperature, per-core clocks) are left empty.
 
-On top of that come 16 new modern designs, each in dark and light, landscape and portrait (64 themes), and a guide for making your own. See [Themes](#themes).
+On top of that come 31 new modern designs, five of them with weather, each in dark and light, landscape and portrait (124 themes), and a guide for making your own. See [Themes](#themes).
 
 ![tm-landscape theme on a 3.5" screen](docs/screenshots/display-tm-landscape.png)
 
@@ -54,7 +54,7 @@ Both windows use a shared Windows 11 (Fluent) design system built on GPUI and gp
 - **CPU temperature through LibreHardwareMonitor.** The helper is restarted if it stops, and it closes together with the monitor. It needs administrator rights and the [PawnIO](https://pawnio.eu/) driver.
 - **Autostart** through a scheduled task with access to the hardware sensors. It is set on the Startup page of the settings window.
 - **Log rotation.** `log.log` is moved to `log.log.1` when it reaches 1 MB.
-- **Many new themes.** 16 modern designs for the 3.5" screen, each in four variants (dark and light, landscape and portrait), plus the 49 TURZX themes. See [Themes](#themes).
+- **Many new themes.** 31 modern designs, five of them with weather and a clock, for the 3.5" screen, each in four variants (dark and light, landscape and portrait), plus the 49 TURZX themes. See [Themes](#themes).
 - **Theme picker with previews.** The Theme page of the settings shows a grid of thumbnails split into Modern and Legacy, with Dark/Light and Landscape/Portrait toggles for the modern ones. Arrow keys move through the grid.
 - **Network total.** `STATS.NET.ALL` shows the sum of the Wi-Fi and Ethernet cards, so a theme works on either connection.
 
@@ -92,7 +92,7 @@ The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used wh
 
 ## Themes
 
-The 3.5" screen gets 16 modern themes, each in a dark and a light version, for landscape and portrait mounting:
+The 3.5" screen gets 31 modern themes, each in a dark and a light version, for landscape and portrait mounting:
 
 | Design | Style |
 |---|---|
@@ -112,8 +112,28 @@ The 3.5" screen gets 16 modern themes, each in a dark and a light version, for l
 | Sage | Dotted rings in muted green |
 | Sunset | Warm gradient with large thin numbers |
 | tm-landscape | Outlined line graphs for every value |
+| Swiss | Swiss typographic grid with huge numbers and a red accent |
+| Cockpit | Aircraft instrument panel with vertical tape gauges |
+| Holo | Sci-fi HUD with segmented dials and cut-corner frames |
+| Pastel | Candy-colored pill tiles |
+| Carbon | Racing telemetry on carbon fibre or brushed aluminium |
+| Orbit | CPU as a sun, GPU and memory as planets on their orbits |
+| Circuit | Circuit board with chips, traces and connectors |
+| Brutal | Neo-brutalism: flat bright cards, thick borders, hard shadows |
+| Stripe | Dense list of thin full-width bars |
+| Zen | Japandi: an ink-brush circle and lots of empty space |
 
-Every one shows CPU, GPU and memory load with temperature, plus network upload/download and disk read/write. The upstream themes and the TURZX themes stay available under Legacy.
+Five more add the weather, a clock and the date:
+
+| Design | Style |
+|---|---|
+| Skyline | City skyline under a day or night sky |
+| Forecast | Weather app: a large temperature card and stat cards |
+| Horizon | Sun on the horizon with a huge thin clock |
+| Widget | Phone home screen widgets with ring gauges |
+| Almanac | Desk calendar page with a ledger and weather notes |
+
+Every one shows CPU, GPU and memory load with temperature; most also show network upload/download and disk read/write (Zen keeps only the essentials). The weather themes need a free OpenWeatherMap API key, entered on the Weather & ping page of the settings, where you can also find your city by name; without a key they show "No OpenWeatherMap API key" in place of the weather. The upstream themes and the TURZX themes stay available under Legacy.
 
 ### Making your own theme
 

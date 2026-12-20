@@ -1,0 +1,207 @@
+---
+author: "Ostin333"
+collection: modern
+family: "Orbit"
+appearance: light
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 255, 255, 255
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+
+STATS:
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      RADIAL:
+        SHOW: True
+        X: 230
+        Y: 162
+        RADIUS: 26
+        WIDTH: 4
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 0, 120, 205
+        SHOW_TEXT: True
+        SHOW_UNIT: True
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 12
+        FONT_COLOR: 20, 30, 70
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 300
+        Y: 134
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 17
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+  MEMORY:
+    INTERVAL: 2
+    VIRTUAL:
+      RADIAL:
+        SHOW: True
+        X: 62
+        Y: 53
+        RADIUS: 26
+        WIDTH: 4
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 120, 70, 205
+        SHOW_TEXT: True
+        SHOW_UNIT: True
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 12
+        FONT_COLOR: 20, 30, 70
+        BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 300
+        Y: 182
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 17
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      RADIAL:
+        SHOW: True
+        X: 138
+        Y: 162
+        RADIUS: 56
+        WIDTH: 6
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 226, 110, 20
+        SHOW_TEXT: True
+        SHOW_UNIT: True
+        FONT: roboto/Roboto-Light.ttf
+        FONT_SIZE: 28
+        FONT_COLOR: 20, 30, 70
+        BACKGROUND_IMAGE: background.png
+        TEXT_OFFSET: [0, -6]
+    TEMPERATURE:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 300
+        Y: 86
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 17
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+    FREQUENCY:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 464
+        Y: 86
+        FONT: roboto/Roboto-Light.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 90, 100, 135
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 464
+        Y: 34
+        FONT: roboto/Roboto-Light.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+        FORMAT: "HH:mm"
+  NET:
+    INTERVAL: 1
+    ALL:
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 313
+          Y: 256
+          FONT: roboto/Roboto-Regular.ttf
+          FONT_SIZE: 13
+          FONT_COLOR: 20, 30, 70
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: ls
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 313
+          Y: 282
+          FONT: roboto/Roboto-Regular.ttf
+          FONT_SIZE: 13
+          FONT_COLOR: 20, 30, 70
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: ls
+  DISK:
+    INTERVAL: 1
+    READ:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 399
+        Y: 256
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+    WRITE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 399
+        Y: 282
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 20, 30, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls

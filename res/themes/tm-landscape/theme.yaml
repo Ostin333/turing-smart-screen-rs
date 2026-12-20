@@ -2,6 +2,9 @@
 ---
 
 author: "me"
+collection: modern
+family: "TM"
+appearance: dark
 
 display:
   DISPLAY_SIZE: 3.5"
@@ -130,7 +133,7 @@ STATS:
         BACKGROUND_IMAGE: background.png
   NET:
     INTERVAL: 3
-    WLO:
+    ALL:
       UPLOAD:
         LINE_GRAPH:
           SHOW: True

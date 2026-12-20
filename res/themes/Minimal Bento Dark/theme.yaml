@@ -1,0 +1,279 @@
+---
+author: "Ostin333"
+collection: modern
+family: "Bento"
+appearance: dark
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: landscape
+  DISPLAY_RGB_LED: 255, 255, 255
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 480
+    HEIGHT: 320
+
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 24
+        Y: 44
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 44
+        FONT_COLOR: 255, 255, 255
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+      LINE_GRAPH:
+        SHOW: True
+        X: 24
+        Y: 112
+        WIDTH: 252
+        HEIGHT: 72
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        HISTORY_SIZE: 40
+        AUTOSCALE: False
+        LINE_COLOR: 249, 115, 22
+        LINE_WIDTH: 2
+        AXIS: False
+        AXIS_COLOR: 249, 115, 22
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 276
+        Y: 34
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 150, 150, 158
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+    FREQUENCY:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 276
+        Y: 54
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 150, 150, 158
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 312
+        Y: 44
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 28
+        FONT_COLOR: 255, 255, 255
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+      RADIAL:
+        SHOW: True
+        X: 432
+        Y: 56
+        RADIUS: 28
+        WIDTH: 6
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 34, 197, 94
+        SHOW_TEXT: False
+        SHOW_UNIT: True
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 10
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 312
+        Y: 90
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 12
+        FONT_COLOR: 150, 150, 158
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+  MEMORY:
+    INTERVAL: 2
+    VIRTUAL:
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 312
+        Y: 142
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 28
+        FONT_COLOR: 255, 255, 255
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+      RADIAL:
+        SHOW: True
+        X: 432
+        Y: 154
+        RADIUS: 28
+        WIDTH: 6
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        ANGLE_START: 270
+        ANGLE_END: 270
+        ANGLE_STEPS: 1
+        ANGLE_SEP: 0
+        CLOCKWISE: True
+        BAR_COLOR: 167, 139, 250
+        SHOW_TEXT: False
+        SHOW_UNIT: True
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 10
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 312
+        Y: 188
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 12
+        FONT_COLOR: 150, 150, 158
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+  NET:
+    INTERVAL: 1
+    ALL:
+      DOWNLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 40
+          Y: 256
+          FONT: roboto/Roboto-Medium.ttf
+          FONT_SIZE: 15
+          FONT_COLOR: 255, 255, 255
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+        LINE_GRAPH:
+          SHOW: True
+          X: 130
+          Y: 245
+          WIDTH: 92
+          HEIGHT: 22
+          MIN_VALUE: 0
+          MAX_VALUE: 1000000
+          HISTORY_SIZE: 40
+          AUTOSCALE: True
+          LINE_COLOR: 56, 189, 248
+          LINE_WIDTH: 2
+          AXIS: False
+          AXIS_COLOR: 56, 189, 248
+          BACKGROUND_IMAGE: background.png
+      UPLOAD:
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 40
+          Y: 288
+          FONT: roboto/Roboto-Medium.ttf
+          FONT_SIZE: 15
+          FONT_COLOR: 255, 255, 255
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lm
+        LINE_GRAPH:
+          SHOW: True
+          X: 130
+          Y: 277
+          WIDTH: 92
+          HEIGHT: 22
+          MIN_VALUE: 0
+          MAX_VALUE: 1000000
+          HISTORY_SIZE: 40
+          AUTOSCALE: True
+          LINE_COLOR: 244, 114, 182
+          LINE_WIDTH: 2
+          AXIS: False
+          AXIS_COLOR: 244, 114, 182
+          BACKGROUND_IMAGE: background.png
+  DISK:
+    INTERVAL: 1
+    READ:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 274
+        Y: 256
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 15
+        FONT_COLOR: 255, 255, 255
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+      LINE_GRAPH:
+        SHOW: True
+        X: 364
+        Y: 245
+        WIDTH: 92
+        HEIGHT: 22
+        MIN_VALUE: 0
+        MAX_VALUE: 1000000
+        HISTORY_SIZE: 40
+        AUTOSCALE: True
+        LINE_COLOR: 34, 197, 94
+        LINE_WIDTH: 2
+        AXIS: False
+        AXIS_COLOR: 34, 197, 94
+        BACKGROUND_IMAGE: background.png
+    WRITE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 274
+        Y: 288
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 15
+        FONT_COLOR: 255, 255, 255
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lm
+      LINE_GRAPH:
+        SHOW: True
+        X: 364
+        Y: 277
+        WIDTH: 92
+        HEIGHT: 22
+        MIN_VALUE: 0
+        MAX_VALUE: 1000000
+        HISTORY_SIZE: 40
+        AUTOSCALE: True
+        LINE_COLOR: 250, 204, 21
+        LINE_WIDTH: 2
+        AXIS: False
+        AXIS_COLOR: 250, 204, 21
+        BACKGROUND_IMAGE: background.png

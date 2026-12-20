@@ -1,0 +1,256 @@
+---
+author: "me"
+collection: modern
+family: "TM"
+appearance: light
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: portrait
+  DISPLAY_RGB_LED: 255, 255, 255
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 320
+    HEIGHT: 480
+
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      LINE_GRAPH:
+        SHOW: True
+        X: 16
+        Y: 12
+        WIDTH: 179
+        HEIGHT: 81
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        HISTORY_SIZE: 40
+        AUTOSCALE: True
+        LINE_COLOR: 53, 171, 211
+        LINE_WIDTH: 3
+        AXIS: False
+        AXIS_COLOR: 53, 171, 211
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 210
+        Y: 68
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+    TEMPERATURE:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 210
+        Y: 44
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+  GPU:
+    INTERVAL: 1
+    PERCENTAGE:
+      LINE_GRAPH:
+        SHOW: True
+        X: 16
+        Y: 106
+        WIDTH: 179
+        HEIGHT: 81
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        HISTORY_SIZE: 40
+        AUTOSCALE: False
+        LINE_COLOR: 184, 87, 200
+        LINE_WIDTH: 3
+        AXIS: False
+        AXIS_COLOR: 184, 87, 200
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 210
+        Y: 162
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 210
+        Y: 138
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+  MEMORY:
+    INTERVAL: 2
+    VIRTUAL:
+      LINE_GRAPH:
+        SHOW: True
+        X: 16
+        Y: 200
+        WIDTH: 179
+        HEIGHT: 81
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        HISTORY_SIZE: 40
+        AUTOSCALE: False
+        LINE_COLOR: 89, 152, 239
+        LINE_WIDTH: 3
+        AXIS: False
+        AXIS_COLOR: 89, 152, 239
+        BACKGROUND_IMAGE: background.png
+      USED:
+        SHOW: True
+        SHOW_UNIT: False
+        X: 210
+        Y: 232
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 210
+        Y: 256
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 18
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+  NET:
+    INTERVAL: 1
+    ALL:
+      UPLOAD:
+        LINE_GRAPH:
+          SHOW: True
+          X: 16
+          Y: 292
+          WIDTH: 137
+          HEIGHT: 53
+          MIN_VALUE: 0
+          MAX_VALUE: 1000000
+          HISTORY_SIZE: 40
+          AUTOSCALE: True
+          LINE_COLOR: 215, 85, 124
+          LINE_WIDTH: 3
+          AXIS: False
+          AXIS_COLOR: 215, 85, 124
+          BACKGROUND_IMAGE: background.png
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 16
+          Y: 367
+          FONT: roboto-mono/RobotoMono-Regular.ttf
+          FONT_SIZE: 14
+          FONT_COLOR: 70, 70, 70
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lt
+      DOWNLOAD:
+        LINE_GRAPH:
+          SHOW: True
+          X: 168
+          Y: 292
+          WIDTH: 137
+          HEIGHT: 53
+          MIN_VALUE: 0
+          MAX_VALUE: 1000000
+          HISTORY_SIZE: 40
+          AUTOSCALE: True
+          LINE_COLOR: 92, 158, 250
+          LINE_WIDTH: 3
+          AXIS: False
+          AXIS_COLOR: 92, 158, 250
+          BACKGROUND_IMAGE: background.png
+        TEXT:
+          SHOW: True
+          SHOW_UNIT: True
+          X: 168
+          Y: 367
+          FONT: roboto-mono/RobotoMono-Regular.ttf
+          FONT_SIZE: 14
+          FONT_COLOR: 70, 70, 70
+          MIN_SIZE: 1
+          BACKGROUND_IMAGE: background.png
+          ANCHOR: lt
+  DISK:
+    INTERVAL: 1
+    READ:
+      LINE_GRAPH:
+        SHOW: True
+        X: 16
+        Y: 386
+        WIDTH: 137
+        HEIGHT: 53
+        MIN_VALUE: 0
+        MAX_VALUE: 1000000
+        HISTORY_SIZE: 40
+        AUTOSCALE: True
+        LINE_COLOR: 90, 200, 120
+        LINE_WIDTH: 3
+        AXIS: False
+        AXIS_COLOR: 90, 200, 120
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 16
+        Y: 461
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt
+    WRITE:
+      LINE_GRAPH:
+        SHOW: True
+        X: 168
+        Y: 386
+        WIDTH: 137
+        HEIGHT: 53
+        MIN_VALUE: 0
+        MAX_VALUE: 1000000
+        HISTORY_SIZE: 40
+        AUTOSCALE: True
+        LINE_COLOR: 235, 160, 60
+        LINE_WIDTH: 3
+        AXIS: False
+        AXIS_COLOR: 235, 160, 60
+        BACKGROUND_IMAGE: background.png
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 168
+        Y: 461
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 70, 70, 70
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: lt

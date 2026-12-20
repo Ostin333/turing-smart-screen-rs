@@ -5,8 +5,9 @@ pub mod theme;
 pub mod tokens;
 
 pub use components::{
-    hsla, render_image_from_rgba, CommandBar, ImagePreview, InfoBar, NavItem, NavigationPane, PageHeader,
-    Severity, SettingsCard, SettingsSection, Text, Tone,
+    hsla, render_image_from_rgba, CommandBar, ImagePreview, InfoBar, NavItem, NavigationPane, PageHeader, SegmentedControl,
+    Severity, SettingsCard, SettingsSection, Text, ThemeCard, Tone, THEME_CARD_WIDTH, THEME_THUMBNAIL_HEIGHT,
+    THEME_THUMBNAIL_WIDTH,
 };
 pub use gpui_kit;
 pub use theme::{install, palette, FluentTheme};

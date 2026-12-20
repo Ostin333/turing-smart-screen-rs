@@ -158,11 +158,73 @@ pub fn theme_sizes_for(ui_size: &str) -> Vec<&'static str> {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Appearance {
+    Dark,
+    Light,
+}
+
+impl Appearance {
+    pub fn from_metadata(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "dark" => Some(Appearance::Dark),
+            "light" => Some(Appearance::Light),
+            _ => None,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Appearance::Dark => "Dark",
+            Appearance::Light => "Light",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Orientation {
+    Landscape,
+    Portrait,
+}
+
+impl Orientation {
+    pub fn from_metadata(value: &str) -> Self {
+        if value.trim().eq_ignore_ascii_case("landscape") { Orientation::Landscape } else { Orientation::Portrait }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Orientation::Landscape => "Landscape",
+            Orientation::Portrait => "Portrait",
+        }
+    }
+}
+
+pub const MODERN_COLLECTION: &str = "modern";
+
 #[derive(Debug, Clone)]
 pub struct ThemeInfo {
     pub name: String,
     pub size: String,
     pub author: Option<String>,
+    pub collection: Option<String>,
+    pub family: Option<String>,
+    pub appearance: Option<Appearance>,
+    pub orientation: Orientation,
+}
+
+impl ThemeInfo {
+    pub fn is_modern(&self) -> bool {
+        self.collection.as_deref().is_some_and(|collection| collection.trim().eq_ignore_ascii_case(MODERN_COLLECTION))
+    }
+
+    pub fn family_name(&self) -> &str {
+        self.family.as_deref().map(str::trim).filter(|family| !family.is_empty()).unwrap_or(&self.name)
+    }
+
+    pub fn appearance_or_dark(&self) -> Appearance {
+        self.appearance.unwrap_or(Appearance::Dark)
+    }
 }
 
 pub fn scan_themes(themes_dir: &Path) -> Vec<ThemeInfo> {
@@ -171,18 +233,142 @@ pub fn scan_themes(themes_dir: &Path) -> Vec<ThemeInfo> {
         .filter_map(|name| {
             let text = std::fs::read_to_string(themes_dir.join(&name).join("theme.yaml")).ok()?;
             let data: Value = serde_yaml_ng::from_str(&text).ok()?;
-            Some(ThemeInfo {
-                size: data["display"]["DISPLAY_SIZE"].str_or(DEFAULT_DISPLAY_SIZE).to_owned(),
-                author: data["author"].as_str().map(str::to_owned),
-                name,
-            })
+            Some(theme_info_from(name, &data))
         })
         .collect()
+}
+
+fn theme_info_from(name: String, data: &Value) -> ThemeInfo {
+    let text = |value: &Value| value.as_str().map(str::to_owned);
+    ThemeInfo {
+        size: data["display"]["DISPLAY_SIZE"].str_or(DEFAULT_DISPLAY_SIZE).to_owned(),
+        author: text(&data["author"]),
+        collection: text(&data["collection"]),
+        family: text(&data["family"]),
+        appearance: data["appearance"].as_str().and_then(Appearance::from_metadata),
+        orientation: Orientation::from_metadata(data["display"]["DISPLAY_ORIENTATION"].str_or("portrait")),
+        name,
+    }
 }
 
 pub fn themes_for_size<'a>(themes: &'a [ThemeInfo], ui_size: &str) -> Vec<&'a ThemeInfo> {
     let sizes = theme_sizes_for(ui_size);
     themes.iter().filter(|theme| sizes.contains(&theme.size.as_str())).collect()
+}
+
+#[derive(Debug, Clone)]
+pub struct ThemeFamily<'a> {
+    pub name: String,
+    pub variants: Vec<&'a ThemeInfo>,
+}
+
+pub fn group_families<'a>(themes: &[&'a ThemeInfo]) -> Vec<ThemeFamily<'a>> {
+    let mut families: Vec<ThemeFamily<'a>> = Vec::new();
+    for theme in themes.iter().copied().filter(|theme| theme.is_modern()) {
+        let name = theme.family_name();
+        match families.iter_mut().find(|family| family.name.eq_ignore_ascii_case(name)) {
+            Some(family) => family.variants.push(theme),
+            None => families.push(ThemeFamily { name: name.to_owned(), variants: vec![theme] }),
+        }
+    }
+    families.sort_by_key(|family| family.name.to_lowercase());
+    families
+}
+
+pub fn legacy_themes<'a>(themes: &[&'a ThemeInfo]) -> Vec<&'a ThemeInfo> {
+    themes.iter().copied().filter(|theme| !theme.is_modern()).collect()
+}
+
+pub fn pick_variant<'a>(
+    family: &ThemeFamily<'a>,
+    appearance: Appearance,
+    orientation: Orientation,
+    current: &str,
+) -> Option<&'a ThemeInfo> {
+    let matches = |theme: &ThemeInfo, appearance: Appearance, orientation: Orientation| {
+        theme.appearance_or_dark() == appearance && theme.orientation == orientation
+    };
+    let other_orientation = match orientation {
+        Orientation::Landscape => Orientation::Portrait,
+        Orientation::Portrait => Orientation::Landscape,
+    };
+    let other_appearance = match appearance {
+        Appearance::Dark => Appearance::Light,
+        Appearance::Light => Appearance::Dark,
+    };
+    let tiers = [(appearance, orientation), (appearance, other_orientation), (other_appearance, orientation)];
+    tiers
+        .iter()
+        .find_map(|&(appearance, orientation)| {
+            let candidates: Vec<&'a ThemeInfo> =
+                family.variants.iter().copied().filter(|theme| matches(theme, appearance, orientation)).collect();
+            candidates.iter().copied().find(|theme| theme.name == current).or_else(|| candidates.first().copied())
+        })
+        .or_else(|| family.variants.iter().copied().find(|theme| theme.name == current))
+        .or_else(|| family.variants.first().copied())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GridMove {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+pub fn grid_move(section_lengths: &[usize], columns: usize, current: usize, direction: GridMove) -> usize {
+    let total: usize = section_lengths.iter().sum();
+    if total == 0 {
+        return 0;
+    }
+    let current = current.min(total - 1);
+    let columns = columns.max(1);
+    let mut start = 0;
+    let mut section = 0;
+    while current >= start + section_lengths[section] {
+        start += section_lengths[section];
+        section += 1;
+    }
+    let len = section_lengths[section];
+    let index = current - start;
+    let column = index % columns;
+    let last_row_start = |len: usize| (len - 1) / columns * columns;
+    match direction {
+        GridMove::Left => current.saturating_sub(1),
+        GridMove::Right => (current + 1).min(total - 1),
+        GridMove::Down => {
+            if index + columns < len {
+                current + columns
+            } else if index < last_row_start(len) {
+                start + len - 1
+            } else {
+                let next_start = start + len;
+                match section_lengths[section + 1..].iter().position(|&len| len > 0) {
+                    Some(offset) => {
+                        let skipped: usize = section_lengths[section + 1..section + 1 + offset].iter().sum();
+                        let next_len = section_lengths[section + 1 + offset];
+                        next_start + skipped + column.min(next_len - 1)
+                    }
+                    None => current,
+                }
+            }
+        }
+        GridMove::Up => {
+            if index >= columns {
+                current - columns
+            } else {
+                match section_lengths[..section].iter().rposition(|&len| len > 0) {
+                    Some(previous) => {
+                        let previous_start: usize = section_lengths[..previous].iter().sum();
+                        let previous_len = section_lengths[previous];
+                        let row_start = last_row_start(previous_len);
+                        previous_start + row_start + column.min(previous_len - 1 - row_start)
+                    }
+                    None => current,
+                }
+            }
+        }
+    }
 }
 
 pub fn shows_brightness_warning(model: &str, size: &str, brightness: u8) -> bool {
@@ -339,5 +525,116 @@ mod tests {
         assert_eq!(saved.config.eth, "Ethernet 2");
         assert!(file.text().contains("# Display revision:"));
         assert_eq!(Settings::from_config(&saved, &themes), settings);
+    }
+    fn theme(name: &str, family: Option<&str>, appearance: Appearance, orientation: Orientation) -> ThemeInfo {
+        ThemeInfo {
+            name: name.into(),
+            size: SIZE_3_5.into(),
+            author: None,
+            collection: family.map(|_| MODERN_COLLECTION.into()),
+            family: family.map(str::to_owned),
+            appearance: Some(appearance),
+            orientation,
+        }
+    }
+
+    use Appearance::{Dark, Light};
+    use Orientation::{Landscape, Portrait};
+
+    #[test]
+    fn metadata_is_read_from_yaml() {
+        let data: Value = serde_yaml_ng::from_str(
+            "collection: modern\nfamily: \"Fluent\"\nappearance: light\ndisplay:\n  DISPLAY_SIZE: 3.5\"\n  DISPLAY_ORIENTATION: landscape\n",
+        )
+        .unwrap();
+        let info = theme_info_from("Whatever Name".into(), &data);
+        assert!(info.is_modern());
+        assert_eq!(info.family_name(), "Fluent");
+        assert_eq!(info.appearance, Some(Light));
+        assert_eq!(info.orientation, Landscape);
+
+        let legacy: Value = serde_yaml_ng::from_str("display:\n  DISPLAY_SIZE: 5\"\n").unwrap();
+        let info = theme_info_from("Old".into(), &legacy);
+        assert!(!info.is_modern());
+        assert_eq!(info.orientation, Portrait);
+        assert_eq!(info.family_name(), "Old");
+    }
+
+    #[test]
+    fn modern_themes_group_into_sorted_families() {
+        let themes = [
+            theme("b", Some("Fluent"), Dark, Landscape),
+            theme("legacy", None, Dark, Portrait),
+            theme("a", Some("Aurora"), Dark, Landscape),
+            theme("c", Some("fluent"), Light, Portrait),
+        ];
+        let refs: Vec<&ThemeInfo> = themes.iter().collect();
+        let families = group_families(&refs);
+        assert_eq!(families.iter().map(|family| family.name.as_str()).collect::<Vec<_>>(), ["Aurora", "Fluent"]);
+        assert_eq!(families[1].variants.iter().map(|theme| theme.name.as_str()).collect::<Vec<_>>(), ["b", "c"]);
+        assert_eq!(legacy_themes(&refs).iter().map(|theme| theme.name.as_str()).collect::<Vec<_>>(), ["legacy"]);
+    }
+
+    #[test]
+    fn variant_selection_falls_back_predictably() {
+        let themes = [
+            theme("dark-land", Some("F"), Dark, Landscape),
+            theme("dark-port", Some("F"), Dark, Portrait),
+            theme("light-land", Some("F"), Light, Landscape),
+        ];
+        let refs: Vec<&ThemeInfo> = themes.iter().collect();
+        let family = &group_families(&refs)[0];
+        let pick = |appearance, orientation| pick_variant(family, appearance, orientation, "").unwrap().name.as_str();
+        assert_eq!(pick(Dark, Landscape), "dark-land");
+        assert_eq!(pick(Dark, Portrait), "dark-port");
+        assert_eq!(pick(Light, Landscape), "light-land");
+        assert_eq!(pick(Light, Portrait), "light-land");
+
+        let only_light = [theme("eink", Some("E"), Light, Landscape)];
+        let refs: Vec<&ThemeInfo> = only_light.iter().collect();
+        let family = &group_families(&refs)[0];
+        assert_eq!(pick_variant(family, Dark, Portrait, "").unwrap().name, "eink");
+    }
+
+    #[test]
+    fn variant_selection_keeps_current_theme_among_duplicates() {
+        let themes = [theme("first", Some("F"), Dark, Landscape), theme("second", Some("F"), Dark, Landscape)];
+        let refs: Vec<&ThemeInfo> = themes.iter().collect();
+        let family = &group_families(&refs)[0];
+        assert_eq!(pick_variant(family, Dark, Landscape, "second").unwrap().name, "second");
+        assert_eq!(pick_variant(family, Dark, Landscape, "other").unwrap().name, "first");
+    }
+
+    #[test]
+    fn grid_moves_within_rows_and_across_sections() {
+        let sections = [5, 7];
+        let moved = |current, direction| grid_move(&sections, 3, current, direction);
+        assert_eq!(moved(0, GridMove::Left), 0);
+        assert_eq!(moved(1, GridMove::Right), 2);
+        assert_eq!(moved(4, GridMove::Right), 5);
+        assert_eq!(moved(5, GridMove::Left), 4);
+        assert_eq!(moved(11, GridMove::Right), 11);
+        assert_eq!(moved(1, GridMove::Down), 4);
+        assert_eq!(moved(2, GridMove::Down), 4);
+        assert_eq!(moved(4, GridMove::Down), 6);
+        assert_eq!(moved(3, GridMove::Down), 5);
+        assert_eq!(moved(6, GridMove::Up), 4);
+        assert_eq!(moved(5, GridMove::Up), 3);
+        assert_eq!(moved(7, GridMove::Up), 4);
+        assert_eq!(moved(9, GridMove::Up), 6);
+        assert_eq!(moved(10, GridMove::Down), 11);
+        assert_eq!(moved(11, GridMove::Down), 11);
+        assert_eq!(moved(1, GridMove::Up), 1);
+    }
+
+    #[test]
+    fn grid_moves_skip_empty_sections() {
+        assert_eq!(grid_move(&[0, 4], 2, 0, GridMove::Up), 0);
+        assert_eq!(grid_move(&[0, 4], 2, 1, GridMove::Down), 3);
+        assert_eq!(grid_move(&[2, 0], 4, 1, GridMove::Down), 1);
+        assert_eq!(grid_move(&[2, 0, 3], 4, 1, GridMove::Down), 3);
+        assert_eq!(grid_move(&[2, 0, 3], 4, 4, GridMove::Up), 1);
+        assert_eq!(grid_move(&[], 4, 0, GridMove::Down), 0);
+        assert_eq!(grid_move(&[3], 0, 0, GridMove::Down), 1);
     }
 }

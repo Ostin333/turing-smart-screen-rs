@@ -8,6 +8,8 @@ The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format a
 
 The 49 themes of the official TURZX software for the 3.5" screen are included as well (author `TURZX` in the theme list). Their artwork comes from the vendor app, through the images the Python project extracted; the layouts were rebuilt by hand to match the vendor screenshots. Values that the app has no sensor for (volume, disk temperature, per-core clocks) are left empty.
 
+On top of that come 16 new modern designs, each in dark and light, landscape and portrait (64 themes), and a guide for making your own. See [Themes](#themes).
+
 ![tm-landscape theme on a 3.5" screen](docs/screenshots/display-tm-landscape.png)
 
 *The `tm-landscape` theme with live data. It uses a pure black background to limit burn-in, and shows disk read and write speeds in real time.*
@@ -52,6 +54,9 @@ Both windows use a shared Windows 11 (Fluent) design system built on GPUI and gp
 - **CPU temperature through LibreHardwareMonitor.** The helper is restarted if it stops, and it closes together with the monitor. It needs administrator rights and the [PawnIO](https://pawnio.eu/) driver.
 - **Autostart** through a scheduled task with access to the hardware sensors. It is set on the Startup page of the settings window.
 - **Log rotation.** `log.log` is moved to `log.log.1` when it reaches 1 MB.
+- **Many new themes.** 16 modern designs for the 3.5" screen, each in four variants (dark and light, landscape and portrait), plus the 49 TURZX themes. See [Themes](#themes).
+- **Theme picker with previews.** The Theme page of the settings shows a grid of thumbnails split into Modern and Legacy, with Dark/Light and Landscape/Portrait toggles for the modern ones. Arrow keys move through the grid.
+- **Network total.** `STATS.NET.ALL` shows the sum of the Wi-Fi and Ethernet cards, so a theme works on either connection.
 
 ## Disk throughput in a theme
 
@@ -84,6 +89,37 @@ STATS:
 ```
 
 The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used when `AUTOSCALE` is off.
+
+## Themes
+
+The 3.5" screen gets 16 modern themes, each in a dark and a light version, for landscape and portrait mounting:
+
+| Design | Style |
+|---|---|
+| Fluent | Windows 11: Mica cards with Task Manager style graphs |
+| Glass | macOS: frosted widgets over a colorful wallpaper, load rings |
+| Mono | Monospace rows with one accent color and history graphs |
+| Paper | Soft cards with progress bars and sparklines |
+| Aurora | Large typography over a northern-lights gradient |
+| Bento | Bento grid with a large CPU graph and small rings |
+| Gauge | Half-circle speedometers |
+| Retro | Amber terminal with a pixel font and scanlines |
+| Neon | Glowing outlines with a graph in every card |
+| Material | Material You tonal cards with 270° gauges |
+| Equalizer | Tall vertical bars |
+| Blueprint | Technical drawing with a grid and a table |
+| E-Ink | High-contrast monochrome with wide bars |
+| Sage | Dotted rings in muted green |
+| Sunset | Warm gradient with large thin numbers |
+| tm-landscape | Outlined line graphs for every value |
+
+Every one shows CPU, GPU and memory load with temperature, plus network upload/download and disk read/write. The upstream themes and the TURZX themes stay available under Legacy.
+
+### Making your own theme
+
+Copy a theme folder in `res/themes`, edit its `theme.yaml` and `background.png`, and watch the result live in the theme editor. Keys are described in `res/themes/theme_example.yaml`.
+
+The repository also has a [Claude Code](https://claude.com/claude-code) skill for theme work, [`.claude/skills/theme-authoring/SKILL.md`](.claude/skills/theme-authoring/SKILL.md). It holds the rules the renderer enforces (fonts, padding, units, radials, bars, overlap), the metadata that groups variants (`collection: modern`, `family`, `appearance`), and a checklist. With Claude Code open in the repository, ask for a new theme or a fix to an existing one and the skill is used automatically. It works without Claude Code too, as a written guide. `scripts/compare-theme.ps1 -Theme "<name>"` renders a theme with sample values, updates its `preview.png` and saves a side-by-side comparison with a reference image.
 
 ## Build
 

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -10,22 +13,29 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::{h_flex, v_flex, Disableable as _, IconName, IndexPath};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    div, px, AppContext as _, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render,
-    RenderImage, SharedString, StatefulInteractiveElement, Styled, Subscription, Window,
+    canvas, div, point, px, AppContext as _, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    KeyDownEvent, ParentElement, Pixels, Render, RenderImage, ScrollHandle, SharedString, StatefulInteractiveElement,
+    Styled, Subscription, Window,
 };
 use tsm_core::config_file::ConfigFile;
 use tsm_core::{paths, AppConfig, HwSensors};
 use tsm_ui::{
     hsla, palette, render_image_from_rgba, spacing, CommandBar, ImagePreview, InfoBar, NavItem, NavigationPane,
-    PageHeader, Severity, SettingsCard, SettingsSection, Text, Tone,
+    PageHeader, SegmentedControl, Severity, SettingsCard, SettingsSection, Text, ThemeCard, Tone, THEME_CARD_WIDTH,
+    THEME_THUMBNAIL_HEIGHT, THEME_THUMBNAIL_WIDTH,
 };
 
-use crate::model::{self, Settings, ThemeInfo};
+use crate::model::{self, Appearance, GridMove, Orientation, Settings, ThemeInfo};
 use crate::platform;
 
 const AUTOMATIC_DETECTION: &str = "Automatic detection";
 const NONE: &str = "None";
 const CONTROL_WIDTH: f32 = 260.0;
+const THEME_GRID_GAP: f32 = spacing::S;
+const THUMBNAIL_PIXEL_SCALE: f32 = 1.5;
+const THUMBNAIL_BATCH: usize = 8;
+const APPEARANCES: [Appearance; 2] = [Appearance::Dark, Appearance::Light];
+const ORIENTATIONS: [Orientation; 2] = [Orientation::Landscape, Orientation::Portrait];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -70,12 +80,18 @@ pub struct ConfigureWindow {
     autostart: bool,
     is_admin: bool,
     preview: Option<Arc<RenderImage>>,
+    thumbnails: HashMap<String, Option<Arc<RenderImage>>>,
+    appearance: Appearance,
+    orientation: Orientation,
+    theme_grid_focus: FocusHandle,
+    page_scroll: ScrollHandle,
+    grid_columns: Rc<Cell<usize>>,
+    card_extents: Rc<RefCell<HashMap<String, CardExtent>>>,
     status: Option<(Severity, SharedString)>,
     model_select: StringSelect,
     size_select: StringSelect,
     com_select: StringSelect,
     orientation_select: StringSelect,
-    theme_select: StringSelect,
     sensors_select: StringSelect,
     ethernet_select: StringSelect,
     wifi_select: StringSelect,
@@ -90,6 +106,18 @@ pub struct ConfigureWindow {
     city_input: Entity<InputState>,
     city_results: Vec<CityResult>,
     _subscriptions: Vec<Subscription>,
+}
+
+#[derive(Clone, Copy)]
+struct CardExtent {
+    top: Pixels,
+    bottom: Pixels,
+}
+
+struct ThemeGridCard {
+    theme: String,
+    title: String,
+    caption: Option<String>,
 }
 
 #[derive(Clone)]
@@ -175,8 +203,6 @@ impl ConfigureWindow {
             window,
             cx,
         );
-        let theme_names = theme_names(&themes, &settings.size);
-        let theme_select = select(shared(theme_names), &settings.theme, window, cx);
         let sensors_select = select(
             shared(model::HW_SENSORS.iter().map(|(_, label)| *label)),
             sensors_label(settings.hw_sensors),
@@ -223,7 +249,6 @@ impl ConfigureWindow {
         let mut subscriptions = vec![
             cx.subscribe_in(&model_select, window, Self::on_model_selected),
             cx.subscribe_in(&size_select, window, Self::on_size_selected),
-            cx.subscribe_in(&theme_select, window, Self::on_theme_selected),
             cx.subscribe(&brightness, |this, _, event: &SliderEvent, cx| {
                 let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
                 this.settings.brightness = value.end().round() as u8;
@@ -244,6 +269,14 @@ impl ConfigureWindow {
 
         window.observe_window_appearance(tsm_ui::theme::follow_system_appearance).detach();
 
+        let saved_modern = themes.iter().find(|theme| theme.name == settings.theme && theme.is_modern());
+        let appearance = saved_modern.map_or(Appearance::Dark, ThemeInfo::appearance_or_dark);
+        let orientation = saved_modern.map_or(Orientation::Landscape, |theme| theme.orientation);
+        let theme_grid_focus = cx.focus_handle().tab_stop(true);
+        if page == Page::Theme {
+            theme_grid_focus.focus(window, cx);
+        }
+
         let mut this = Self {
             page,
             settings,
@@ -251,12 +284,18 @@ impl ConfigureWindow {
             autostart: platform::is_autostart_enabled(),
             is_admin: platform::is_admin(),
             preview: None,
+            thumbnails: HashMap::new(),
+            appearance,
+            orientation,
+            theme_grid_focus,
+            page_scroll: ScrollHandle::new(),
+            grid_columns: Rc::new(Cell::new(1)),
+            card_extents: Rc::default(),
             status,
             model_select,
             size_select,
             com_select,
             orientation_select,
-            theme_select,
             sensors_select,
             ethernet_select,
             wifi_select,
@@ -273,6 +312,7 @@ impl ConfigureWindow {
             _subscriptions: subscriptions,
         };
         this.load_preview();
+        this.load_thumbnails(cx);
         this
     }
 
@@ -343,31 +383,125 @@ impl ConfigureWindow {
         self.refresh_themes(window, cx);
     }
 
-    fn refresh_themes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let names = shared(theme_names(&self.themes, &self.settings.size));
-        if !names.iter().any(|name| name.as_ref() == self.settings.theme) {
-            self.settings.theme = names.first().map(|name| name.to_string()).unwrap_or_default();
+    fn refresh_themes(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        let names = theme_names(&self.themes, &self.settings.size);
+        if !names.contains(&self.settings.theme) {
+            self.settings.theme = names.first().cloned().unwrap_or_default();
         }
-        let theme = SharedString::from(self.settings.theme.clone());
-        self.theme_select.update(cx, |state, cx| {
-            state.set_items(names, window, cx);
-            state.set_selected_value(&theme, window, cx);
-        });
         self.load_preview();
         cx.notify();
     }
 
-    fn on_theme_selected(
-        &mut self,
-        _: &StringSelect,
-        event: &SelectEvent<Vec<SharedString>>,
-        _: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let SelectEvent::Confirm(Some(theme)) = event else { return };
-        self.settings.theme = theme.to_string();
-        self.load_preview();
+    fn select_theme(&mut self, theme: String, cx: &mut Context<Self>) {
+        if theme != self.settings.theme {
+            self.settings.theme = theme;
+            self.load_preview();
+        }
         cx.notify();
+    }
+
+    fn theme_grid(&self) -> (Vec<ThemeGridCard>, Vec<ThemeGridCard>) {
+        let themes = model::themes_for_size(&self.themes, &self.settings.size);
+        let modern = model::group_families(&themes)
+            .iter()
+            .filter_map(|family| {
+                let theme = model::pick_variant(family, self.appearance, self.orientation, &self.settings.theme)?;
+                Some(ThemeGridCard {
+                    theme: theme.name.clone(),
+                    title: family.name.clone(),
+                    caption: Some(format!("{} · {}", theme.appearance_or_dark().label(), theme.orientation.label())),
+                })
+            })
+            .collect();
+        let legacy = model::legacy_themes(&themes)
+            .into_iter()
+            .map(|theme| ThemeGridCard { theme: theme.name.clone(), title: theme.name.clone(), caption: None })
+            .collect();
+        (modern, legacy)
+    }
+
+    fn set_variant(&mut self, appearance: Appearance, orientation: Orientation, cx: &mut Context<Self>) {
+        self.appearance = appearance;
+        self.orientation = orientation;
+        let themes = model::themes_for_size(&self.themes, &self.settings.size);
+        let current = themes.iter().copied().find(|theme| theme.name == self.settings.theme && theme.is_modern());
+        let replacement = current.and_then(|current| {
+            let families = model::group_families(&themes);
+            let family = families.iter().find(|family| family.name.eq_ignore_ascii_case(current.family_name()))?;
+            model::pick_variant(family, appearance, orientation, &self.settings.theme).map(|theme| theme.name.clone())
+        });
+        match replacement {
+            Some(theme) => self.select_theme(theme, cx),
+            None => cx.notify(),
+        }
+    }
+
+    fn on_theme_grid_key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let modifiers = &event.keystroke.modifiers;
+        if modifiers.control || modifiers.alt || modifiers.shift || modifiers.platform {
+            return;
+        }
+        let direction = match event.keystroke.key.as_str() {
+            "left" => GridMove::Left,
+            "right" => GridMove::Right,
+            "up" => GridMove::Up,
+            "down" => GridMove::Down,
+            _ => return,
+        };
+        cx.stop_propagation();
+        let (modern, legacy) = self.theme_grid();
+        let sections = [modern.len(), legacy.len()];
+        let cards: Vec<ThemeGridCard> = modern.into_iter().chain(legacy).collect();
+        if cards.is_empty() {
+            return;
+        }
+        let next = match cards.iter().position(|card| card.theme == self.settings.theme) {
+            Some(current) => model::grid_move(&sections, self.grid_columns.get(), current, direction),
+            None => 0,
+        };
+        let theme = cards[next].theme.clone();
+        if let Some(extent) = self.card_extents.borrow().get(&theme) {
+            scroll_into_view(&self.page_scroll, *extent);
+        }
+        self.select_theme(theme, cx);
+    }
+
+    fn load_thumbnails(&self, cx: &mut Context<Self>) {
+        let mut names = theme_names(&self.themes, &self.settings.size);
+        for theme in &self.themes {
+            if !names.contains(&theme.name) {
+                names.push(theme.name.clone());
+            }
+        }
+        let themes_dir = paths::themes_dir();
+        cx.spawn(async move |this, cx| {
+            for batch in names.chunks(THUMBNAIL_BATCH) {
+                let batch = batch.to_vec();
+                let themes_dir = themes_dir.clone();
+                let loaded = cx
+                    .background_executor()
+                    .spawn(async move {
+                        batch
+                            .into_iter()
+                            .map(|name| {
+                                let thumbnail = load_thumbnail(&themes_dir.join(&name).join("preview.png"));
+                                (name, thumbnail)
+                            })
+                            .collect::<Vec<_>>()
+                    })
+                    .await;
+                let updated = this.update(cx, |this, cx| {
+                    for (name, thumbnail) in loaded {
+                        this.thumbnails.insert(name, thumbnail.as_ref().map(render_image_from_rgba));
+                    }
+                    cx.notify();
+                });
+                if updated.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
     }
 
     fn load_preview(&mut self) {
@@ -546,15 +680,21 @@ impl ConfigureWindow {
             .find(|theme| theme.name == self.settings.theme)
             .and_then(|theme| theme.author.clone());
         let (preview_width, preview_height) = preview_size(&self.settings.size);
+        let (modern, legacy) = self.theme_grid();
+        let has_modern = !modern.is_empty();
+        let has_legacy = !legacy.is_empty();
+        let modern_grid = self.render_theme_cards("modern-theme", modern, true, cx);
+        let legacy_grid = self.render_theme_cards("legacy-theme", legacy, !has_modern, cx);
+        let appearance_index = APPEARANCES.iter().position(|item| *item == self.appearance).unwrap_or(0);
+        let orientation_index = ORIENTATIONS.iter().position(|item| *item == self.orientation).unwrap_or(0);
         v_flex()
             .child(PageHeader::new("Theme").description("Pick what your screen shows. Themes are filtered by screen size."))
             .child(
                 SettingsSection::new()
                     .child(
-                        SettingsCard::new("theme", "Theme")
+                        SettingsCard::new("theme", "Selected theme")
                             .icon(IconName::Palette)
-                            .description(format!("Themes for {} screens", self.settings.size))
-                            .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.theme_select)))
+                            .description(format!("Themes for {} screens. Use the arrow keys in the gallery below to browse", self.settings.size))
                             .footer(
                                 h_flex()
                                     .gap(px(spacing::L))
@@ -594,6 +734,103 @@ impl ConfigureWindow {
                             })),
                     ),
             )
+            .child(
+                v_flex()
+                    .id("theme-gallery")
+                    .track_focus(&self.theme_grid_focus)
+                    .on_key_down(cx.listener(Self::on_theme_grid_key))
+                    .when(has_modern, |gallery| {
+                        gallery.child(
+                            SettingsSection::titled("Modern")
+                                .child(
+                                    h_flex()
+                                        .flex_wrap()
+                                        .gap(px(spacing::L))
+                                        .pb(px(spacing::S))
+                                        .child(
+                                            SegmentedControl::new("appearance", APPEARANCES.map(Appearance::label), appearance_index)
+                                                .on_select(cx.listener(|this, index: &usize, window, cx| {
+                                                    this.theme_grid_focus.focus(window, cx);
+                                                    this.set_variant(APPEARANCES[*index], this.orientation, cx);
+                                                })),
+                                        )
+                                        .child(
+                                            SegmentedControl::new("orientation", ORIENTATIONS.map(Orientation::label), orientation_index)
+                                                .on_select(cx.listener(|this, index: &usize, window, cx| {
+                                                    this.theme_grid_focus.focus(window, cx);
+                                                    this.set_variant(this.appearance, ORIENTATIONS[*index], cx);
+                                                })),
+                                        ),
+                                )
+                                .child(modern_grid),
+                        )
+                    })
+                    .when(has_legacy, |gallery| gallery.child(SettingsSection::titled("Legacy").child(legacy_grid))),
+            )
+    }
+
+    fn render_theme_cards(
+        &self,
+        id_prefix: &'static str,
+        cards: Vec<ThemeGridCard>,
+        measures_columns: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let columns = self.grid_columns.clone();
+        let items = cards.into_iter().enumerate().map(|(index, card)| {
+            let selected = card.theme == self.settings.theme;
+            let thumbnail = self.thumbnails.get(&card.theme);
+            let theme = card.theme.clone();
+            let extents = self.card_extents.clone();
+            let scroll = self.page_scroll.clone();
+            let measured_theme = card.theme.clone();
+            div()
+                .relative()
+                .flex_none()
+                .child(
+                    ThemeCard::new((id_prefix, index), card.title)
+                        .image(thumbnail.cloned().flatten())
+                        .when(thumbnail.is_none(), |card| card.placeholder("Loading"))
+                        .when_some(card.caption, |item, caption| item.caption(caption))
+                        .selected(selected)
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.theme_grid_focus.focus(window, cx);
+                            this.select_theme(theme.clone(), cx);
+                        })),
+                )
+                .child(
+                    canvas(
+                        move |bounds, _, _| {
+                            let scrolled = scroll.offset().y;
+                            let extent = CardExtent { top: bounds.top() - scrolled, bottom: bounds.bottom() - scrolled };
+                            extents.borrow_mut().insert(measured_theme, extent);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .absolute()
+                    .size_full(),
+                )
+        });
+        h_flex()
+            .relative()
+            .w_full()
+            .flex_wrap()
+            .gap(px(THEME_GRID_GAP))
+            .children(items)
+            .when(measures_columns, |grid| {
+                grid.child(
+                    canvas(
+                        move |bounds, _, _| {
+                            let width = bounds.size.width.as_f32();
+                            let fitting = ((width + THEME_GRID_GAP) / (THEME_CARD_WIDTH + THEME_GRID_GAP)).floor();
+                            columns.set(fitting.max(1.0) as usize);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .absolute()
+                    .size_full(),
+                )
+            })
     }
 
     fn render_sensors_page(&self) -> impl IntoElement {
@@ -770,14 +1007,18 @@ impl Render for ConfigureWindow {
                                     .child(Text::body_strong("Turing System Monitor"))
                                     .child(Text::caption(format!("Version {}", platform::version())).tone(Tone::Tertiary)),
                             )
-                            .on_select(cx.listener(|this, index: &usize, _, cx| {
+                            .on_select(cx.listener(|this, index: &usize, window, cx| {
                                 this.page = PAGES[*index];
+                                if this.page == Page::Theme {
+                                    this.theme_grid_focus.focus(window, cx);
+                                }
                                 cx.notify();
                             })),
                     )
                     .child(
                         div()
                             .id("page")
+                            .track_scroll(&self.page_scroll)
                             .flex_1()
                             .h_full()
                             .overflow_y_scroll()
@@ -828,6 +1069,27 @@ fn fan_choices() -> Vec<String> {
             format!("{}/{} ({:.0}% - {:.0} RPM)", fan.controller, fan.label, fan.percent, fan.rpm)
         }))
         .collect()
+}
+
+fn load_thumbnail(path: &std::path::Path) -> Option<image::RgbaImage> {
+    let width = (THEME_THUMBNAIL_WIDTH * THUMBNAIL_PIXEL_SCALE) as u32;
+    let height = (THEME_THUMBNAIL_HEIGHT * THUMBNAIL_PIXEL_SCALE) as u32;
+    Some(image::open(path).ok()?.thumbnail(width, height).to_rgba8())
+}
+
+fn scroll_into_view(scroll: &ScrollHandle, extent: CardExtent) {
+    let viewport = scroll.bounds();
+    let offset = scroll.offset();
+    let margin = px(spacing::L);
+    let (top, bottom) = (extent.top + offset.y, extent.bottom + offset.y);
+    let target = if top < viewport.top() {
+        offset.y + (viewport.top() - top) + margin
+    } else if bottom > viewport.bottom() {
+        offset.y - (bottom - viewport.bottom()) - margin
+    } else {
+        return;
+    };
+    scroll.set_offset(point(offset.x, target.clamp(-scroll.max_offset().y, px(0.))));
 }
 
 fn preview_size(ui_size: &str) -> (f32, f32) {

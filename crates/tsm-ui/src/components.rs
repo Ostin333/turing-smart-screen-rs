@@ -525,3 +525,193 @@ pub fn render_image_from_rgba(image: &image::RgbaImage) -> Arc<RenderImage> {
     }
     Arc::new(RenderImage::new(vec![image::Frame::new(bgra)]))
 }
+
+pub const THEME_CARD_WIDTH: f32 = 176.0;
+pub const THEME_THUMBNAIL_WIDTH: f32 = 160.0;
+pub const THEME_THUMBNAIL_HEIGHT: f32 = 108.0;
+
+#[derive(IntoElement)]
+pub struct ThemeCard {
+    id: ElementId,
+    image: Option<Arc<RenderImage>>,
+    image_size: (f32, f32),
+    title: SharedString,
+    caption: Option<SharedString>,
+    placeholder: SharedString,
+    selected: bool,
+    on_click: Option<ClickHandler>,
+}
+
+impl ThemeCard {
+    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            image: None,
+            image_size: (THEME_THUMBNAIL_WIDTH, THEME_THUMBNAIL_HEIGHT),
+            title: title.into(),
+            caption: None,
+            placeholder: "No preview".into(),
+            selected: false,
+            on_click: None,
+        }
+    }
+
+    pub fn placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.placeholder = placeholder.into();
+        self
+    }
+
+    pub fn image(mut self, image: Option<Arc<RenderImage>>) -> Self {
+        if let Some(image) = &image {
+            let size = image.size(0);
+            let (width, height) = (size.width.0 as f32, size.height.0 as f32);
+            if width > 0.0 && height > 0.0 {
+                let scale = (THEME_THUMBNAIL_WIDTH / width).min(THEME_THUMBNAIL_HEIGHT / height);
+                self.image_size = (width * scale, height * scale);
+            }
+        }
+        self.image = image;
+        self
+    }
+
+    pub fn caption(mut self, caption: impl Into<SharedString>) -> Self {
+        self.caption = Some(caption.into());
+        self
+    }
+
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.on_click = Some(Box::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for ThemeCard {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let p = palette(cx);
+        let (image_width, image_height) = self.image_size;
+        let thumbnail = div()
+            .w(px(THEME_THUMBNAIL_WIDTH))
+            .h(px(THEME_THUMBNAIL_HEIGHT))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(radius::CONTROL))
+            .overflow_hidden()
+            .bg(hsla(p.subtle_hover))
+            .child(match self.image {
+                Some(image) => img(ImageSource::Render(image))
+                    .w(px(image_width))
+                    .h(px(image_height))
+                    .rounded(px(radius::CONTROL))
+                    .object_fit(ObjectFit::Contain)
+                    .into_any_element(),
+                None => Text::caption(self.placeholder).tone(Tone::Tertiary).into_any_element(),
+            });
+        let stroke = if self.selected { p.accent } else { p.card_stroke };
+        let background = if self.selected { p.subtle_hover.over(p.card.over(p.window)) } else { p.card.over(p.window) };
+
+        v_flex()
+            .id(self.id)
+            .w(px(THEME_CARD_WIDTH))
+            .flex_none()
+            .p(px(spacing::S - 1.0))
+            .gap(px(spacing::S))
+            .rounded(px(radius::CARD))
+            .bg(hsla(background))
+            .border_2()
+            .border_color(hsla(stroke))
+            .cursor_pointer()
+            .hover(|style| style.bg(hsla(p.control_hover.over(p.window))))
+            .active(|style| style.bg(hsla(p.control_pressed.over(p.window))))
+            .child(thumbnail)
+            .child(
+                v_flex()
+                    .px(px(spacing::XXS))
+                    .min_w_0()
+                    .child(div().overflow_hidden().whitespace_nowrap().text_ellipsis().child(
+                        Text::new(if self.selected { typography::BODY_STRONG } else { typography::BODY }, self.title),
+                    ))
+                    .when_some(self.caption, |column, caption| column.child(Text::caption(caption))),
+            )
+            .when_some(self.on_click, |card, handler| card.on_click(handler))
+    }
+}
+
+#[derive(IntoElement)]
+pub struct SegmentedControl {
+    id: ElementId,
+    items: Vec<SharedString>,
+    selected: usize,
+    on_select: Option<SelectHandler>,
+}
+
+impl SegmentedControl {
+    pub fn new(id: impl Into<ElementId>, items: impl IntoIterator<Item = impl Into<SharedString>>, selected: usize) -> Self {
+        Self { id: id.into(), items: items.into_iter().map(Into::into).collect(), selected, on_select: None }
+    }
+
+    pub fn on_select(mut self, handler: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.on_select = Some(Arc::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for SegmentedControl {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let p = palette(cx);
+        let segments = self.items.into_iter().enumerate().map(|(index, label)| {
+            let selected = index == self.selected;
+            let handler = self.on_select.clone();
+            div()
+                .id(index)
+                .relative()
+                .h(px(spacing::CONTROL_HEIGHT - 6.0))
+                .px(px(spacing::M))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(radius::CONTROL))
+                .border_1()
+                .cursor_pointer()
+                .when(selected, |segment| {
+                    segment
+                        .bg(hsla(p.control.over(p.window)))
+                        .border_color(hsla(p.control_stroke))
+                        .child(
+                            div()
+                                .absolute()
+                                .bottom(px(1.))
+                                .left_0()
+                                .right_0()
+                                .flex()
+                                .justify_center()
+                                .child(div().w(px(16.)).h(px(3.)).rounded(px(1.5)).bg(hsla(p.accent))),
+                        )
+                })
+                .when(!selected, |segment| {
+                    segment
+                        .border_color(gpui_kit::transparent_black())
+                        .hover(|style| style.bg(hsla(p.subtle_hover)))
+                        .active(|style| style.bg(hsla(p.subtle_pressed)))
+                })
+                .child(Text::body(label).tone(if selected { Tone::Primary } else { Tone::Secondary }))
+                .when_some(handler, |segment, handler| {
+                    segment.on_click(move |_, window, cx| handler(&index, window, cx))
+                })
+        });
+        h_flex()
+            .id(self.id)
+            .p(px(2.))
+            .gap(px(2.))
+            .rounded(px(radius::CONTROL + 2.0))
+            .bg(hsla(p.subtle_hover))
+            .border_1()
+            .border_color(hsla(p.control_stroke))
+            .children(segments)
+    }
+}

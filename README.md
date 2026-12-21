@@ -25,7 +25,7 @@ The app then lives in the tray, next to the clock. Right-click its icon to open 
 
 To update, run the setup of a newer version. Your settings are kept. To remove the app, use **Settings → Apps → Installed apps** in Windows.
 
-CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) driver. Without them the monitor still runs and shows everything else.
+CPU temperature needs administrator rights and the [PawnIO](https://pawnio.eu/) driver. If the driver is missing, the setup offers to download it from its official release and install it; Windows asks for permission once. Without them the monitor still runs and shows everything else.
 
 If you prefer not to install anything, download `TuringSystemMonitor-<version>-portable.zip` instead, unpack it anywhere and run `TuringSystemMonitor.exe`.
 

@@ -8,6 +8,10 @@
 #define AppName "Turing System Monitor"
 #define TaskName "TuringSystemMonitor"
 #define AppExe "TuringSystemMonitor.exe"
+#define DriverUrl "https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe"
+#define DriverSha256 "1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032"
+#define DriverSetup "PawnIO_setup.exe"
+#define DriverKey "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO"
 
 [Setup]
 AppId={{6C3F1E52-7B4A-4E7C-9D21-5A8F0B2C7E91}
@@ -42,6 +46,18 @@ Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 english.StartMenuIcon=Create a Start menu shortcut
 english.OpenSettings=Open {#AppName} to choose your screen and theme
 english.FolderNotWritable={#AppName} keeps its settings next to the program, so it needs a folder you can write to without administrator rights.%n%nChoose a folder in your user profile, for example the suggested one.
+english.DriverGroup=CPU temperature:
+english.DriverTask=Download and install the PawnIO driver (3 MB, needs administrator rights)
+english.DriverDownloading=Downloading the PawnIO driver
+english.DriverDownloadingHint=It lets {#AppName} read the CPU temperature.
+english.DriverDownloadFailed=The PawnIO driver could not be downloaded. {#AppName} will be installed without CPU temperature.%n%nYou can install the driver later from https://pawnio.eu.
+english.DriverInstallFailed=The PawnIO driver was not installed, so the CPU temperature will not be shown.%n%nYou can install the driver later from https://pawnio.eu.
+ukrainian.DriverGroup=Температура процесора:
+ukrainian.DriverTask=Завантажити і встановити драйвер PawnIO (3 МБ, потрібні права адміністратора)
+ukrainian.DriverDownloading=Завантаження драйвера PawnIO
+ukrainian.DriverDownloadingHint=Він дає {#AppName} змогу читати температуру процесора.
+ukrainian.DriverDownloadFailed=Не вдалося завантажити драйвер PawnIO. {#AppName} буде встановлено без температури процесора.%n%nДрайвер можна встановити пізніше з https://pawnio.eu.
+ukrainian.DriverInstallFailed=Драйвер PawnIO не встановлено, тому температура процесора не показуватиметься.%n%nДрайвер можна встановити пізніше з https://pawnio.eu.
 ukrainian.StartMenuIcon=Створити ярлик у меню «Пуск»
 ukrainian.OpenSettings=Відкрити {#AppName}, щоб вибрати екран і тему
 ukrainian.FolderNotWritable={#AppName} зберігає налаштування поруч із програмою, тому потрібна папка, у яку можна писати без прав адміністратора.%n%nОберіть папку у своєму профілі, наприклад запропоновану.
@@ -49,6 +65,7 @@ ukrainian.FolderNotWritable={#AppName} зберігає налаштування
 [Tasks]
 Name: "startmenuicon"; Description: "{cm:StartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "cpudriver"; Description: "{cm:DriverTask}"; GroupDescription: "{cm:DriverGroup}"; Check: OffersDriver
 
 [Files]
 Source: "{#BuildDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -89,6 +106,56 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 [Code]
 var
   MonitorWasRunning: Boolean;
+  DriverDownloaded: Boolean;
+  DriverNeedsRestart: Boolean;
+  DriverPage: TDownloadWizardPage;
+
+function OffersDriver(): Boolean;
+begin
+  Result := not WizardSilent() and not RegKeyExists(HKLM64, '{#DriverKey}') and not RegKeyExists(HKLM32, '{#DriverKey}');
+end;
+
+procedure InitializeWizard();
+begin
+  DriverPage := CreateDownloadPage(CustomMessage('DriverDownloading'), CustomMessage('DriverDownloadingHint'), nil);
+end;
+
+procedure DownloadDriver();
+begin
+  DriverDownloaded := False;
+  DriverPage.Clear;
+  DriverPage.Add('{#DriverUrl}', '{#DriverSetup}', '{#DriverSha256}');
+  DriverPage.Show;
+  try
+    try
+      DriverPage.Download;
+      DriverDownloaded := True;
+    except
+      Log('PawnIO download failed: ' + GetExceptionMessage);
+      MsgBox(CustomMessage('DriverDownloadFailed'), mbInformation, MB_OK);
+    end;
+  finally
+    DriverPage.Hide;
+  end;
+end;
+
+procedure InstallDriver();
+var
+  Code: Integer;
+begin
+  if not ShellExec('runas', ExpandConstant('{tmp}\{#DriverSetup}'), '-install -silent', '', SW_HIDE,
+    ewWaitUntilTerminated, Code) then
+    Code := -1;
+  Log('PawnIO setup result: ' + IntToStr(Code));
+  DriverNeedsRestart := Code = 3010;
+  if (Code <> 0) and not DriverNeedsRestart then
+    MsgBox(CustomMessage('DriverInstallFailed'), mbInformation, MB_OK);
+end;
+
+function NeedRestart(): Boolean;
+begin
+  Result := DriverNeedsRestart;
+end;
 
 function NearestExistingFolder(Folder: String): String;
 begin
@@ -126,6 +193,8 @@ begin
     MsgBox(CustomMessage('FolderNotWritable'), mbError, MB_OK);
     Result := False;
   end;
+  if (CurPageID = wpReady) and WizardIsTaskSelected('cpudriver') then
+    DownloadDriver();
 end;
 
 function PowerShellExe(): String;
@@ -190,6 +259,8 @@ begin
     exit;
   if StartupTaskUsesOldLayout() then
     PointStartupTaskToApp();
+  if DriverDownloaded then
+    InstallDriver();
   if MonitorWasRunning then
   begin
     if StartupTaskExists() then

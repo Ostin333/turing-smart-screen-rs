@@ -8,7 +8,7 @@ The `res/` folder (themes, fonts, icons) and `config.yaml` use the same format a
 
 The 49 themes of the official TURZX software for the 3.5" screen are included as well (author `TURZX` in the theme list). Their artwork comes from the vendor app, through the images the Python project extracted; the layouts were rebuilt by hand to match the vendor screenshots. Values that the app has no sensor for (volume, disk temperature, per-core clocks) are left empty.
 
-On top of that come 31 new modern designs, five of them with weather, each in dark and light, landscape and portrait (124 themes), and a guide for making your own. See [Themes](#themes).
+On top of that come 62 new modern designs, eight of them with weather, each in dark and light, landscape and portrait (248 themes), and a guide for making your own. See [Themes](#themes).
 
 ![tm-landscape theme on a 3.5" screen](docs/screenshots/display-tm-landscape.png)
 
@@ -54,7 +54,7 @@ Both windows use a shared Windows 11 (Fluent) design system built on GPUI and gp
 - **CPU temperature through LibreHardwareMonitor.** The helper is restarted if it stops, and it closes together with the monitor. It needs administrator rights and the [PawnIO](https://pawnio.eu/) driver.
 - **Autostart** through a scheduled task with access to the hardware sensors. It is set on the Startup page of the settings window.
 - **Log rotation.** `log.log` is moved to `log.log.1` when it reaches 1 MB.
-- **Many new themes.** 31 modern designs, five of them with weather and a clock, for the 3.5" screen, each in four variants (dark and light, landscape and portrait), plus the 49 TURZX themes. See [Themes](#themes).
+- **Many new themes.** 62 modern designs, eight of them with weather and a clock, for the 3.5" screen, each in four variants (dark and light, landscape and portrait), plus the 49 TURZX themes. See [Themes](#themes).
 - **Theme picker with previews.** The Theme page of the settings shows a grid of thumbnails split into Modern and Legacy, with Dark/Light and Landscape/Portrait toggles for the modern ones. Arrow keys move through the grid.
 - **Network total.** `STATS.NET.ALL` shows the sum of the Wi-Fi and Ethernet cards, so a theme works on either connection.
 
@@ -92,7 +92,7 @@ The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used wh
 
 ## Themes
 
-The 3.5" screen gets 31 modern themes, each in a dark and a light version, for landscape and portrait mounting:
+The 3.5" screen gets 62 modern designs, each in a dark and a light version, for landscape and portrait mounting:
 
 | Design | Style |
 |---|---|
@@ -122,8 +122,36 @@ The 3.5" screen gets 31 modern themes, each in a dark and a light version, for l
 | Brutal | Neo-brutalism: flat bright cards, thick borders, hard shadows |
 | Stripe | Dense list of thin full-width bars |
 | Zen | Japandi: an ink-brush circle and lots of empty space |
+| Terminal | Code editor with syntax-colored values and a status bar |
+| Flipboard | Split-flap departure board with a clock |
+| Scope | Oscilloscope with live traces for CPU, GPU and memory |
+| Nixie | Glowing glass tubes on wood or ivory |
+| Cassette | Cassette tape with the reels as CPU and GPU gauges |
+| Vinyl | Turntable with the CPU load in the grooves |
+| Ocean | Section through the sea with load bars hanging from buoys |
+| Forest | Misty pine layers at night or in morning fog |
+| Topo | Contour map with a legend |
+| Sakura | Blossoming branch, large clock and empty space |
+| Glacier | Low-poly ice split into shards |
+| Bauhaus | Geometric poster in primary colors |
+| Memphis | Playful 80s shapes, squiggles and confetti |
+| Comic | Comic panels with halftone dots and speech bubbles |
+| Origami | Folded paper sheets and a paper plane |
+| Deco | Art deco gold fans and stepped frames |
+| Neumorph | Soft raised and pressed surfaces with one accent |
+| Clay | Puffy candy-colored shapes |
+| Boarding | Boarding pass with a barcode and a tear-off stub |
+| Receipt | Thermal paper receipt with dotted leaders |
+| Tiles | Mosaic of solid color tiles with heavy type |
+| Rings | Concentric load arcs around a clock |
+| Lunar | Large cratered moon with a thin clock |
+| Constellation | Antique star atlas with stats as named stars |
+| Radar | Radar scope with target labels |
+| Subway | Transit map where the lines are load bars |
+| Chalk | Chalkboard, or a whiteboard in the light version |
+| Mosaic | Stained glass around clear panes |
 
-Five more add the weather, a clock and the date:
+Eight more add the weather, a clock and the date:
 
 | Design | Style |
 |---|---|
@@ -132,8 +160,11 @@ Five more add the weather, a clock and the date:
 | Horizon | Sun on the horizon with a huge thin clock |
 | Widget | Phone home screen widgets with ring gauges |
 | Almanac | Desk calendar page with a ledger and weather notes |
+| Dunes | Flat desert dunes with the clock inside a giant sun or moon |
+| Gazette | Newspaper front page with a weather box |
+| Hardware | Drawn CPU, graphics card and memory icons with load bars |
 
-Every one shows CPU, GPU and memory load with temperature; most also show network upload/download and disk read/write (Zen keeps only the essentials). The weather themes need a free OpenWeatherMap API key, entered on the Weather & ping page of the settings, where you can also find your city by name; without a key they show "No OpenWeatherMap API key" in place of the weather. The upstream themes and the TURZX themes stay available under Legacy.
+Every one shows CPU, GPU and memory load with temperature; most also show network upload/download and disk read/write (calm designs such as Zen, Sakura and Lunar keep only the essentials). The weather themes need a free OpenWeatherMap API key, entered on the Weather & ping page of the settings, where you can also find your city by name; without a key they show "No weather API key" in place of the weather. The upstream themes and the TURZX themes stay available under Legacy.
 
 ### Making your own theme
 

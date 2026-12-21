@@ -1,0 +1,197 @@
+---
+author: "Ostin333"
+collection: modern
+family: "Dunes"
+appearance: light
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: portrait
+  DISPLAY_RGB_LED: 255, 255, 255
+
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 320
+    HEIGHT: 480
+
+STATS:
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 160
+        Y: 118
+        FONT: roboto/Roboto-Regular.ttf
+        FONT_SIZE: 66
+        FONT_COLOR: 255, 252, 244
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ms
+        FORMAT: "HH:mm"
+    DAY:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 160
+        Y: 146
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 255, 240, 222
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ms
+        FORMAT: "EEE, d MMM"
+  WEATHER:
+    INTERVAL: 600
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 160
+        Y: 180
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 24
+        FONT_COLOR: 255, 252, 244
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ms
+    WEATHER_DESCRIPTION:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 22
+        Y: 335
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 15
+        FONT_COLOR: 86, 42, 28
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+    HUMIDITY:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 284
+        Y: 335
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 128, 72, 46
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+  CPU:
+    TEMPERATURE:
+      INTERVAL: 2
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 68
+        Y: 372
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 128, 72, 46
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+    PERCENTAGE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 298
+        Y: 373
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 32
+        FONT_COLOR: 86, 42, 28
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+      GRAPH:
+        SHOW: True
+        X: 22
+        Y: 383
+        WIDTH: 276
+        HEIGHT: 4
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 206, 72, 30
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png
+  GPU:
+    INTERVAL: 1
+    TEMPERATURE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 68
+        Y: 415
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 128, 72, 46
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+    PERCENTAGE:
+      TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 298
+        Y: 416
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 32
+        FONT_COLOR: 86, 42, 28
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+      GRAPH:
+        SHOW: True
+        X: 22
+        Y: 426
+        WIDTH: 276
+        HEIGHT: 4
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 206, 72, 30
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png
+  MEMORY:
+    INTERVAL: 2
+    VIRTUAL:
+      USED:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 68
+        Y: 458
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 13
+        FONT_COLOR: 128, 72, 46
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: ls
+      PERCENT_TEXT:
+        SHOW: True
+        SHOW_UNIT: True
+        X: 298
+        Y: 459
+        FONT: roboto/Roboto-Medium.ttf
+        FONT_SIZE: 32
+        FONT_COLOR: 86, 42, 28
+        MIN_SIZE: 1
+        BACKGROUND_IMAGE: background.png
+        ANCHOR: rs
+      GRAPH:
+        SHOW: True
+        X: 22
+        Y: 469
+        WIDTH: 276
+        HEIGHT: 4
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 206, 72, 30
+        BAR_OUTLINE: False
+        BACKGROUND_IMAGE: background.png

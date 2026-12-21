@@ -31,6 +31,7 @@ use crate::platform;
 const AUTOMATIC_DETECTION: &str = "Automatic detection";
 const NONE: &str = "None";
 const CONTROL_WIDTH: f32 = 260.0;
+const SIDE_PREVIEW_MAX: f32 = 320.0;
 const CITY_SEARCH_DELAY: std::time::Duration = std::time::Duration::from_millis(300);
 const CITY_SEARCH_MIN_CHARS: usize = 2;
 const THEME_GRID_GAP: f32 = spacing::S;
@@ -687,12 +688,6 @@ impl ConfigureWindow {
     }
 
     fn render_theme_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let author = self
-            .themes
-            .iter()
-            .find(|theme| theme.name == self.settings.theme)
-            .and_then(|theme| theme.author.clone());
-        let (preview_width, preview_height) = preview_size(&self.settings.size);
         let (modern, legacy) = self.theme_grid();
         let has_modern = !modern.is_empty();
         let has_legacy = !legacy.is_empty();
@@ -701,28 +696,12 @@ impl ConfigureWindow {
         let appearance_index = APPEARANCES.iter().position(|item| *item == self.appearance).unwrap_or(0);
         let orientation_index = ORIENTATIONS.iter().position(|item| *item == self.orientation).unwrap_or(0);
         v_flex()
-            .child(PageHeader::new("Theme").description("Pick what your screen shows. Themes are filtered by screen size."))
+            .child(PageHeader::new("Theme").description(format!(
+                "Pick what your screen shows. Themes for {} screens; use the arrow keys in the gallery to browse.",
+                self.settings.size
+            )))
             .child(
                 SettingsSection::new()
-                    .child(
-                        SettingsCard::new("theme", "Selected theme")
-                            .icon(IconName::Palette)
-                            .description(format!("Themes for {} screens. Use the arrow keys in the gallery below to browse", self.settings.size))
-                            .footer(
-                                h_flex()
-                                    .gap(px(spacing::L))
-                                    .items_start()
-                                    .child(ImagePreview::new(self.preview.clone(), preview_width, preview_height))
-                                    .child(
-                                        v_flex()
-                                            .gap(px(spacing::XS))
-                                            .child(Text::body_strong(self.settings.theme.clone()))
-                                            .when_some(author, |column, author| {
-                                                column.child(Text::caption(format!("By {author}")))
-                                            }),
-                                    ),
-                            ),
-                    )
                     .child(
                         SettingsCard::new("theme-editor", "Open theme editor")
                             .icon(IconName::Palette)
@@ -779,6 +758,34 @@ impl ConfigureWindow {
                         )
                     })
                     .when(has_legacy, |gallery| gallery.child(SettingsSection::titled("Legacy").child(legacy_grid))),
+            )
+    }
+
+    fn render_theme_preview_panel(&self) -> impl IntoElement {
+        let author = self
+            .themes
+            .iter()
+            .find(|theme| theme.name == self.settings.theme)
+            .and_then(|theme| theme.author.clone());
+        let (preview_width, preview_height) = self
+            .preview
+            .as_ref()
+            .map(|preview| preview.size(0))
+            .map(|size| fit_within(size.width.0 as f32, size.height.0 as f32, SIDE_PREVIEW_MAX))
+            .unwrap_or_else(|| preview_size(&self.settings.size, SIDE_PREVIEW_MAX));
+        v_flex()
+            .flex_none()
+            .w(px(SIDE_PREVIEW_MAX))
+            .mr(px(spacing::XXL))
+            .pt(px(spacing::XXL))
+            .gap(px(spacing::M))
+            .child(Text::caption("Selected theme").tone(Tone::Tertiary))
+            .child(ImagePreview::new(self.preview.clone(), preview_width, preview_height))
+            .child(
+                v_flex()
+                    .gap(px(spacing::XS))
+                    .child(Text::body_strong(self.settings.theme.clone()))
+                    .when_some(author, |column, author| column.child(Text::caption(format!("By {author}")))),
             )
     }
 
@@ -1038,12 +1045,14 @@ impl Render for ConfigureWindow {
                             .id("page")
                             .track_scroll(&self.page_scroll)
                             .flex_1()
+                            .min_w_0()
                             .h_full()
                             .overflow_y_scroll()
                             .px(px(spacing::XXL))
                             .pb(px(spacing::XL))
                             .child(div().max_w(px(1000.)).child(page)),
-                    ),
+                    )
+                    .when(self.page == Page::Theme, |row| row.child(self.render_theme_preview_panel())),
             )
             .child(
                 CommandBar::new()
@@ -1102,11 +1111,15 @@ fn scroll_into_view(scroll: &ScrollHandle, extent: CardExtent) {
     scroll.set_offset(point(offset.x, target.clamp(-scroll.max_offset().y, px(0.))));
 }
 
-fn preview_size(ui_size: &str) -> (f32, f32) {
+fn preview_size(ui_size: &str, max_side: f32) -> (f32, f32) {
     let theme_size = model::theme_sizes_for(ui_size).first().copied().unwrap_or("3.5\"");
     let (width, height) = tsm_core::theme::display_size_pixels(theme_size).unwrap_or((320, 480));
-    let scale = (360.0 / width.max(height) as f32).min(1.0);
-    (width as f32 * scale, height as f32 * scale)
+    fit_within(width as f32, height as f32, max_side)
+}
+
+fn fit_within(width: f32, height: f32, max_side: f32) -> (f32, f32) {
+    let scale = (max_side / width.max(height)).min(1.0);
+    (width * scale, height * scale)
 }
 
 fn geocoding_language(weather_language: &str) -> &str {

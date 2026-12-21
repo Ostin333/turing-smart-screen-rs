@@ -13,10 +13,10 @@ pub fn run_settings() {
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(move |cx| {
         gpui_kit::init(cx);
         tsm_ui::install(cx);
-        let bounds = Bounds::centered(None, size(px(1080.), px(760.)), cx);
+        let bounds = Bounds::centered(None, size(px(1280.), px(800.)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(760.), px(520.))),
+            window_min_size: Some(size(px(960.), px(560.))),
             titlebar: Some(TitlebarOptions {
                 title: Some("Turing System Monitor configuration".into()),
                 ..Default::default()

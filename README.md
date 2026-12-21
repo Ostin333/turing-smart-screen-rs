@@ -94,75 +94,91 @@ The speed is the sum over all disks, in bytes per second. `MAX_VALUE` is used wh
 
 The 3.5" screen gets 62 modern designs, each in a dark and a light version, for landscape and portrait mounting:
 
-| Design | Style |
-|---|---|
-| Fluent | Windows 11: Mica cards with Task Manager style graphs |
-| Glass | macOS: frosted widgets over a colorful wallpaper, load rings |
-| Mono | Monospace rows with one accent color and history graphs |
-| Paper | Soft cards with progress bars and sparklines |
-| Aurora | Large typography over a northern-lights gradient |
-| Bento | Bento grid with a large CPU graph and small rings |
-| Gauge | Half-circle speedometers |
-| Retro | Amber terminal with a pixel font and scanlines |
-| Neon | Glowing outlines with a graph in every card |
-| Material | Material You tonal cards with 270° gauges |
-| Equalizer | Tall vertical bars |
-| Blueprint | Technical drawing with a grid and a table |
-| E-Ink | High-contrast monochrome with wide bars |
-| Sage | Dotted rings in muted green |
-| Sunset | Warm gradient with large thin numbers |
-| tm-landscape | Outlined line graphs for every value |
-| Swiss | Swiss typographic grid with huge numbers and a red accent |
-| Cockpit | Aircraft instrument panel with vertical tape gauges |
-| Holo | Sci-fi HUD with segmented dials and cut-corner frames |
-| Pastel | Candy-colored pill tiles |
-| Carbon | Racing telemetry on carbon fibre or brushed aluminium |
-| Orbit | CPU as a sun, GPU and memory as planets on their orbits |
-| Circuit | Circuit board with chips, traces and connectors |
-| Brutal | Neo-brutalism: flat bright cards, thick borders, hard shadows |
-| Stripe | Dense list of thin full-width bars |
-| Zen | Japandi: an ink-brush circle and lots of empty space |
-| Terminal | Code editor with syntax-colored values and a status bar |
-| Flipboard | Split-flap departure board with a clock |
-| Scope | Oscilloscope with live traces for CPU, GPU and memory |
-| Nixie | Glowing glass tubes on wood or ivory |
-| Cassette | Cassette tape with the reels as CPU and GPU gauges |
-| Vinyl | Turntable with the CPU load in the grooves |
-| Ocean | Section through the sea with load bars hanging from buoys |
-| Forest | Misty pine layers at night or in morning fog |
-| Topo | Contour map with a legend |
-| Sakura | Blossoming branch, large clock and empty space |
-| Glacier | Low-poly ice split into shards |
-| Bauhaus | Geometric poster in primary colors |
-| Memphis | Playful 80s shapes, squiggles and confetti |
-| Comic | Comic panels with halftone dots and speech bubbles |
-| Origami | Folded paper sheets and a paper plane |
-| Deco | Art deco gold fans and stepped frames |
-| Neumorph | Soft raised and pressed surfaces with one accent |
-| Clay | Puffy candy-colored shapes |
-| Boarding | Boarding pass with a barcode and a tear-off stub |
-| Receipt | Thermal paper receipt with dotted leaders |
-| Tiles | Mosaic of solid color tiles with heavy type |
-| Rings | Concentric load arcs around a clock |
-| Lunar | Large cratered moon with a thin clock |
-| Constellation | Antique star atlas with stats as named stars |
-| Radar | Radar scope with target labels |
-| Subway | Transit map where the lines are load bars |
-| Chalk | Chalkboard, or a whiteboard in the light version |
-| Mosaic | Stained glass around clear panes |
+| Design | Dark | Light |
+|---|---|---|
+| **Fluent**<br>Windows 11: Mica cards with Task Manager style graphs | <img src="res/themes/Minimal%20Fluent%20Dark/preview.png" width="300" alt="Fluent, dark"> | <img src="res/themes/Minimal%20Fluent%20Light/preview.png" width="300" alt="Fluent, light"> |
+| **Glass**<br>macOS: frosted widgets over a colorful wallpaper, load rings | <img src="res/themes/Minimal%20Glass%20Dark/preview.png" width="300" alt="Glass, dark"> | <img src="res/themes/Minimal%20Glass%20Light/preview.png" width="300" alt="Glass, light"> |
+| **Mono**<br>Monospace rows with one accent color and history graphs | <img src="res/themes/Minimal%20Mono%20Dark/preview.png" width="300" alt="Mono, dark"> | <img src="res/themes/Minimal%20Mono%20Light/preview.png" width="300" alt="Mono, light"> |
+| **Paper**<br>Soft cards with progress bars and sparklines | <img src="res/themes/Minimal%20Paper%20Dark/preview.png" width="300" alt="Paper, dark"> | <img src="res/themes/Minimal%20Paper%20Light/preview.png" width="300" alt="Paper, light"> |
+| **Aurora**<br>Large typography over a northern-lights gradient | <img src="res/themes/Minimal%20Aurora%20Dark/preview.png" width="300" alt="Aurora, dark"> | <img src="res/themes/Minimal%20Aurora%20Light/preview.png" width="300" alt="Aurora, light"> |
+| **Bento**<br>Bento grid with a large CPU graph and small rings | <img src="res/themes/Minimal%20Bento%20Dark/preview.png" width="300" alt="Bento, dark"> | <img src="res/themes/Minimal%20Bento%20Light/preview.png" width="300" alt="Bento, light"> |
+| **Gauge**<br>Half-circle speedometers | <img src="res/themes/Minimal%20Gauge%20Dark/preview.png" width="300" alt="Gauge, dark"> | <img src="res/themes/Minimal%20Gauge%20Light/preview.png" width="300" alt="Gauge, light"> |
+| **Retro**<br>Amber terminal with a pixel font and scanlines | <img src="res/themes/Minimal%20Retro%20Dark/preview.png" width="300" alt="Retro, dark"> | <img src="res/themes/Minimal%20Retro%20Light/preview.png" width="300" alt="Retro, light"> |
+| **Neon**<br>Glowing outlines with a graph in every card | <img src="res/themes/Minimal%20Neon%20Dark/preview.png" width="300" alt="Neon, dark"> | <img src="res/themes/Minimal%20Neon%20Light/preview.png" width="300" alt="Neon, light"> |
+| **Material**<br>Material You tonal cards with 270° gauges | <img src="res/themes/Minimal%20Material%20Dark/preview.png" width="300" alt="Material, dark"> | <img src="res/themes/Minimal%20Material%20Light/preview.png" width="300" alt="Material, light"> |
+| **Equalizer**<br>Tall vertical bars | <img src="res/themes/Minimal%20Equalizer%20Dark/preview.png" width="300" alt="Equalizer, dark"> | <img src="res/themes/Minimal%20Equalizer%20Light/preview.png" width="300" alt="Equalizer, light"> |
+| **Blueprint**<br>Technical drawing with a grid and a table | <img src="res/themes/Minimal%20Blueprint%20Dark/preview.png" width="300" alt="Blueprint, dark"> | <img src="res/themes/Minimal%20Blueprint%20Light/preview.png" width="300" alt="Blueprint, light"> |
+| **E-Ink**<br>High-contrast monochrome with wide bars | <img src="res/themes/Minimal%20E-Ink%20Dark/preview.png" width="300" alt="E-Ink, dark"> | <img src="res/themes/Minimal%20E-Ink%20Light/preview.png" width="300" alt="E-Ink, light"> |
+| **Sage**<br>Dotted rings in muted green | <img src="res/themes/Minimal%20Sage%20Dark/preview.png" width="300" alt="Sage, dark"> | <img src="res/themes/Minimal%20Sage%20Light/preview.png" width="300" alt="Sage, light"> |
+| **Sunset**<br>Warm gradient with large thin numbers | <img src="res/themes/Minimal%20Sunset%20Dark/preview.png" width="300" alt="Sunset, dark"> | <img src="res/themes/Minimal%20Sunset%20Light/preview.png" width="300" alt="Sunset, light"> |
+| **tm-landscape**<br>Outlined line graphs for every value | <img src="res/themes/tm-landscape/preview.png" width="300" alt="tm-landscape, dark"> | <img src="res/themes/tm-landscape%20Light/preview.png" width="300" alt="tm-landscape, light"> |
+| **Swiss**<br>Swiss typographic grid with huge numbers and a red accent | <img src="res/themes/Minimal%20Swiss%20Dark/preview.png" width="300" alt="Swiss, dark"> | <img src="res/themes/Minimal%20Swiss%20Light/preview.png" width="300" alt="Swiss, light"> |
+| **Cockpit**<br>Aircraft instrument panel with vertical tape gauges | <img src="res/themes/Minimal%20Cockpit%20Dark/preview.png" width="300" alt="Cockpit, dark"> | <img src="res/themes/Minimal%20Cockpit%20Light/preview.png" width="300" alt="Cockpit, light"> |
+| **Holo**<br>Sci-fi HUD with segmented dials and cut-corner frames | <img src="res/themes/Minimal%20Holo%20Dark/preview.png" width="300" alt="Holo, dark"> | <img src="res/themes/Minimal%20Holo%20Light/preview.png" width="300" alt="Holo, light"> |
+| **Pastel**<br>Candy-colored pill tiles | <img src="res/themes/Minimal%20Pastel%20Dark/preview.png" width="300" alt="Pastel, dark"> | <img src="res/themes/Minimal%20Pastel%20Light/preview.png" width="300" alt="Pastel, light"> |
+| **Carbon**<br>Racing telemetry on carbon fibre or brushed aluminium | <img src="res/themes/Minimal%20Carbon%20Dark/preview.png" width="300" alt="Carbon, dark"> | <img src="res/themes/Minimal%20Carbon%20Light/preview.png" width="300" alt="Carbon, light"> |
+| **Orbit**<br>CPU as a sun, GPU and memory as planets on their orbits | <img src="res/themes/Minimal%20Orbit%20Dark/preview.png" width="300" alt="Orbit, dark"> | <img src="res/themes/Minimal%20Orbit%20Light/preview.png" width="300" alt="Orbit, light"> |
+| **Circuit**<br>Circuit board with chips, traces and connectors | <img src="res/themes/Minimal%20Circuit%20Dark/preview.png" width="300" alt="Circuit, dark"> | <img src="res/themes/Minimal%20Circuit%20Light/preview.png" width="300" alt="Circuit, light"> |
+| **Brutal**<br>Neo-brutalism: flat bright cards, thick borders, hard shadows | <img src="res/themes/Minimal%20Brutal%20Dark/preview.png" width="300" alt="Brutal, dark"> | <img src="res/themes/Minimal%20Brutal%20Light/preview.png" width="300" alt="Brutal, light"> |
+| **Stripe**<br>Dense list of thin full-width bars | <img src="res/themes/Minimal%20Stripe%20Dark/preview.png" width="300" alt="Stripe, dark"> | <img src="res/themes/Minimal%20Stripe%20Light/preview.png" width="300" alt="Stripe, light"> |
+| **Zen**<br>Japandi: an ink-brush circle and lots of empty space | <img src="res/themes/Minimal%20Zen%20Dark/preview.png" width="300" alt="Zen, dark"> | <img src="res/themes/Minimal%20Zen%20Light/preview.png" width="300" alt="Zen, light"> |
+| **Terminal**<br>Code editor with syntax-colored values and a status bar | <img src="res/themes/Minimal%20Terminal%20Dark/preview.png" width="300" alt="Terminal, dark"> | <img src="res/themes/Minimal%20Terminal%20Light/preview.png" width="300" alt="Terminal, light"> |
+| **Flipboard**<br>Split-flap departure board with a clock | <img src="res/themes/Minimal%20Flipboard%20Dark/preview.png" width="300" alt="Flipboard, dark"> | <img src="res/themes/Minimal%20Flipboard%20Light/preview.png" width="300" alt="Flipboard, light"> |
+| **Scope**<br>Oscilloscope with live traces for CPU, GPU and memory | <img src="res/themes/Minimal%20Scope%20Dark/preview.png" width="300" alt="Scope, dark"> | <img src="res/themes/Minimal%20Scope%20Light/preview.png" width="300" alt="Scope, light"> |
+| **Nixie**<br>Glowing glass tubes on wood or ivory | <img src="res/themes/Minimal%20Nixie%20Dark/preview.png" width="300" alt="Nixie, dark"> | <img src="res/themes/Minimal%20Nixie%20Light/preview.png" width="300" alt="Nixie, light"> |
+| **Cassette**<br>Cassette tape with the reels as CPU and GPU gauges | <img src="res/themes/Minimal%20Cassette%20Dark/preview.png" width="300" alt="Cassette, dark"> | <img src="res/themes/Minimal%20Cassette%20Light/preview.png" width="300" alt="Cassette, light"> |
+| **Vinyl**<br>Turntable with the CPU load in the grooves | <img src="res/themes/Minimal%20Vinyl%20Dark/preview.png" width="300" alt="Vinyl, dark"> | <img src="res/themes/Minimal%20Vinyl%20Light/preview.png" width="300" alt="Vinyl, light"> |
+| **Ocean**<br>Section through the sea with load bars hanging from buoys | <img src="res/themes/Minimal%20Ocean%20Dark/preview.png" width="300" alt="Ocean, dark"> | <img src="res/themes/Minimal%20Ocean%20Light/preview.png" width="300" alt="Ocean, light"> |
+| **Forest**<br>Misty pine layers at night or in morning fog | <img src="res/themes/Minimal%20Forest%20Dark/preview.png" width="300" alt="Forest, dark"> | <img src="res/themes/Minimal%20Forest%20Light/preview.png" width="300" alt="Forest, light"> |
+| **Topo**<br>Contour map with a legend | <img src="res/themes/Minimal%20Topo%20Dark/preview.png" width="300" alt="Topo, dark"> | <img src="res/themes/Minimal%20Topo%20Light/preview.png" width="300" alt="Topo, light"> |
+| **Sakura**<br>Blossoming branch, large clock and empty space | <img src="res/themes/Minimal%20Sakura%20Dark/preview.png" width="300" alt="Sakura, dark"> | <img src="res/themes/Minimal%20Sakura%20Light/preview.png" width="300" alt="Sakura, light"> |
+| **Glacier**<br>Low-poly ice split into shards | <img src="res/themes/Minimal%20Glacier%20Dark/preview.png" width="300" alt="Glacier, dark"> | <img src="res/themes/Minimal%20Glacier%20Light/preview.png" width="300" alt="Glacier, light"> |
+| **Bauhaus**<br>Geometric poster in primary colors | <img src="res/themes/Minimal%20Bauhaus%20Dark/preview.png" width="300" alt="Bauhaus, dark"> | <img src="res/themes/Minimal%20Bauhaus%20Light/preview.png" width="300" alt="Bauhaus, light"> |
+| **Memphis**<br>Playful 80s shapes, squiggles and confetti | <img src="res/themes/Minimal%20Memphis%20Dark/preview.png" width="300" alt="Memphis, dark"> | <img src="res/themes/Minimal%20Memphis%20Light/preview.png" width="300" alt="Memphis, light"> |
+| **Comic**<br>Comic panels with halftone dots and speech bubbles | <img src="res/themes/Minimal%20Comic%20Dark/preview.png" width="300" alt="Comic, dark"> | <img src="res/themes/Minimal%20Comic%20Light/preview.png" width="300" alt="Comic, light"> |
+| **Origami**<br>Folded paper sheets and a paper plane | <img src="res/themes/Minimal%20Origami%20Dark/preview.png" width="300" alt="Origami, dark"> | <img src="res/themes/Minimal%20Origami%20Light/preview.png" width="300" alt="Origami, light"> |
+| **Deco**<br>Art deco gold fans and stepped frames | <img src="res/themes/Minimal%20Deco%20Dark/preview.png" width="300" alt="Deco, dark"> | <img src="res/themes/Minimal%20Deco%20Light/preview.png" width="300" alt="Deco, light"> |
+| **Neumorph**<br>Soft raised and pressed surfaces with one accent | <img src="res/themes/Minimal%20Neumorph%20Dark/preview.png" width="300" alt="Neumorph, dark"> | <img src="res/themes/Minimal%20Neumorph%20Light/preview.png" width="300" alt="Neumorph, light"> |
+| **Clay**<br>Puffy candy-colored shapes | <img src="res/themes/Minimal%20Clay%20Dark/preview.png" width="300" alt="Clay, dark"> | <img src="res/themes/Minimal%20Clay%20Light/preview.png" width="300" alt="Clay, light"> |
+| **Boarding**<br>Boarding pass with a barcode and a tear-off stub | <img src="res/themes/Minimal%20Boarding%20Dark/preview.png" width="300" alt="Boarding, dark"> | <img src="res/themes/Minimal%20Boarding%20Light/preview.png" width="300" alt="Boarding, light"> |
+| **Receipt**<br>Thermal paper receipt with dotted leaders | <img src="res/themes/Minimal%20Receipt%20Dark/preview.png" width="300" alt="Receipt, dark"> | <img src="res/themes/Minimal%20Receipt%20Light/preview.png" width="300" alt="Receipt, light"> |
+| **Tiles**<br>Mosaic of solid color tiles with heavy type | <img src="res/themes/Minimal%20Tiles%20Dark/preview.png" width="300" alt="Tiles, dark"> | <img src="res/themes/Minimal%20Tiles%20Light/preview.png" width="300" alt="Tiles, light"> |
+| **Rings**<br>Concentric load arcs around a clock | <img src="res/themes/Minimal%20Rings%20Dark/preview.png" width="300" alt="Rings, dark"> | <img src="res/themes/Minimal%20Rings%20Light/preview.png" width="300" alt="Rings, light"> |
+| **Lunar**<br>Large cratered moon with a thin clock | <img src="res/themes/Minimal%20Lunar%20Dark/preview.png" width="300" alt="Lunar, dark"> | <img src="res/themes/Minimal%20Lunar%20Light/preview.png" width="300" alt="Lunar, light"> |
+| **Constellation**<br>Antique star atlas with stats as named stars | <img src="res/themes/Minimal%20Constellation%20Dark/preview.png" width="300" alt="Constellation, dark"> | <img src="res/themes/Minimal%20Constellation%20Light/preview.png" width="300" alt="Constellation, light"> |
+| **Radar**<br>Radar scope with target labels | <img src="res/themes/Minimal%20Radar%20Dark/preview.png" width="300" alt="Radar, dark"> | <img src="res/themes/Minimal%20Radar%20Light/preview.png" width="300" alt="Radar, light"> |
+| **Subway**<br>Transit map where the lines are load bars | <img src="res/themes/Minimal%20Subway%20Dark/preview.png" width="300" alt="Subway, dark"> | <img src="res/themes/Minimal%20Subway%20Light/preview.png" width="300" alt="Subway, light"> |
+| **Chalk**<br>Chalkboard, or a whiteboard in the light version | <img src="res/themes/Minimal%20Chalk%20Dark/preview.png" width="300" alt="Chalk, dark"> | <img src="res/themes/Minimal%20Chalk%20Light/preview.png" width="300" alt="Chalk, light"> |
+| **Mosaic**<br>Stained glass around clear panes | <img src="res/themes/Minimal%20Mosaic%20Dark/preview.png" width="300" alt="Mosaic, dark"> | <img src="res/themes/Minimal%20Mosaic%20Light/preview.png" width="300" alt="Mosaic, light"> |
 
 Eight more add the weather, a clock and the date:
 
-| Design | Style |
-|---|---|
-| Skyline | City skyline under a day or night sky |
-| Forecast | Weather app: a large temperature card and stat cards |
-| Horizon | Sun on the horizon with a huge thin clock |
-| Widget | Phone home screen widgets with ring gauges |
-| Almanac | Desk calendar page with a ledger and weather notes |
-| Dunes | Flat desert dunes with the clock inside a giant sun or moon |
-| Gazette | Newspaper front page with a weather box |
-| Hardware | Drawn CPU, graphics card and memory icons with load bars |
+| Design | Dark | Light |
+|---|---|---|
+| **Skyline**<br>City skyline under a day or night sky | <img src="res/themes/Minimal%20Skyline%20Dark/preview.png" width="300" alt="Skyline, dark"> | <img src="res/themes/Minimal%20Skyline%20Light/preview.png" width="300" alt="Skyline, light"> |
+| **Forecast**<br>Weather app: a large temperature card and stat cards | <img src="res/themes/Minimal%20Forecast%20Dark/preview.png" width="300" alt="Forecast, dark"> | <img src="res/themes/Minimal%20Forecast%20Light/preview.png" width="300" alt="Forecast, light"> |
+| **Horizon**<br>Sun on the horizon with a huge thin clock | <img src="res/themes/Minimal%20Horizon%20Dark/preview.png" width="300" alt="Horizon, dark"> | <img src="res/themes/Minimal%20Horizon%20Light/preview.png" width="300" alt="Horizon, light"> |
+| **Widget**<br>Phone home screen widgets with ring gauges | <img src="res/themes/Minimal%20Widget%20Dark/preview.png" width="300" alt="Widget, dark"> | <img src="res/themes/Minimal%20Widget%20Light/preview.png" width="300" alt="Widget, light"> |
+| **Almanac**<br>Desk calendar page with a ledger and weather notes | <img src="res/themes/Minimal%20Almanac%20Dark/preview.png" width="300" alt="Almanac, dark"> | <img src="res/themes/Minimal%20Almanac%20Light/preview.png" width="300" alt="Almanac, light"> |
+| **Dunes**<br>Flat desert dunes with the clock inside a giant sun or moon | <img src="res/themes/Minimal%20Dunes%20Dark/preview.png" width="300" alt="Dunes, dark"> | <img src="res/themes/Minimal%20Dunes%20Light/preview.png" width="300" alt="Dunes, light"> |
+| **Gazette**<br>Newspaper front page with a weather box | <img src="res/themes/Minimal%20Gazette%20Dark/preview.png" width="300" alt="Gazette, dark"> | <img src="res/themes/Minimal%20Gazette%20Light/preview.png" width="300" alt="Gazette, light"> |
+| **Hardware**<br>Drawn CPU, graphics card and memory icons with load bars | <img src="res/themes/Minimal%20Hardware%20Dark/preview.png" width="300" alt="Hardware, dark"> | <img src="res/themes/Minimal%20Hardware%20Light/preview.png" width="300" alt="Hardware, light"> |
+
+The same designs for a screen mounted vertically:
+
+<details>
+<summary>Portrait, dark</summary>
+
+![All modern designs, portrait, dark](docs/screenshots/themes-portrait-dark.webp)
+
+</details>
+
+<details>
+<summary>Portrait, light</summary>
+
+![All modern designs, portrait, light](docs/screenshots/themes-portrait-light.webp)
+
+</details>
 
 Every one shows CPU, GPU and memory load with temperature; most also show network upload/download and disk read/write (calm designs such as Zen, Sakura and Lunar keep only the essentials). The weather themes need a free OpenWeatherMap API key, entered on the Weather & ping page of the settings, where you can also find your city by name; without a key they show "No weather API key" in place of the weather. The upstream themes and the TURZX themes stay available under Legacy.
 

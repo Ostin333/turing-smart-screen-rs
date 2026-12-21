@@ -81,10 +81,10 @@ fn problem(message: &str) -> WeatherReport {
 
 fn status_problem(status: u16) -> &'static str {
     match status {
-        401 => "Weather: API key not working",
-        404 => "Weather: location not found",
-        429 => "Weather: too many requests",
-        _ => "Weather: service unavailable",
+        401 => "API key not working",
+        404 => "Location not found",
+        429 => "Too many requests",
+        _ => "Weather unavailable",
     }
 }
 
@@ -92,7 +92,7 @@ fn fetch_report(context: &StatsContext) -> WeatherReport {
     let config = &context.config.config;
     if config.weather_api_key.is_empty() {
         tracing::warn!("No OpenWeatherMap API key provided in config.yaml");
-        return problem("No OpenWeatherMap API key");
+        return problem("No weather API key");
     }
     let degree = degree_symbol(&config.weather_units);
     let url = format!(
@@ -106,7 +106,7 @@ fn fetch_report(context: &StatsContext) -> WeatherReport {
     match request(&url) {
         Ok((200, data)) => parse_current(&data, degree).unwrap_or_else(|| {
             tracing::error!("Error fetching OpenWeatherMap API: unexpected response format");
-            problem("Weather: unexpected answer")
+            problem("Unexpected answer")
         }),
         Ok((status, data)) => {
             let message = data.get("message").and_then(|message| message.as_str()).unwrap_or_default();
@@ -115,7 +115,7 @@ fn fetch_report(context: &StatsContext) -> WeatherReport {
         }
         Err(error) => {
             tracing::error!("Error fetching OpenWeatherMap API: {error}");
-            problem("Weather: no connection")
+            problem("No connection")
         }
     }
 }

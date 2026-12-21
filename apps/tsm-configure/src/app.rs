@@ -846,11 +846,11 @@ impl ConfigureWindow {
             })
     }
 
-    fn render_sensors_page(&self) -> impl IntoElement {
+    fn render_sensors_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let fake_data = matches!(self.settings.hw_sensors, HwSensors::Stub | HwSensors::Static);
-        let lhm_without_admin = cfg!(windows)
-            && matches!(self.settings.hw_sensors, HwSensors::Lhm)
-            && !self.is_admin;
+        let wants_cpu_temperature = platform::needs_hardware_access(self.settings.hw_sensors);
+        let driver_missing = wants_cpu_temperature && !tsm_sensors::is_cpu_driver_installed();
+        let starts_without_admin = wants_cpu_temperature && !self.is_admin && !self.autostart;
         v_flex()
             .child(PageHeader::new("Hardware sensors").description("Where readings come from and which network cards to watch."))
             .child(
@@ -861,9 +861,21 @@ impl ConfigureWindow {
                             .description("Fake data is useful to try themes without real sensors")
                             .control(div().w(px(CONTROL_WIDTH)).child(Select::new(&self.sensors_select))),
                     )
-                    .when(lhm_without_admin, |section| {
+                    .when(driver_missing, |section| {
+                        section
+                            .child(InfoBar::new(Severity::Warning, "No CPU temperature").message(
+                                "Windows needs the free PawnIO driver to read it. Install it, then press Apply.",
+                            ))
+                            .child(
+                                SettingsCard::new("install-pawnio", "Get the PawnIO driver")
+                                    .icon(IconName::ExternalLink)
+                                    .description("Opens pawnio.eu in your browser")
+                                    .on_click(cx.listener(|_, _, _, _| platform::open_url("https://pawnio.eu/"))),
+                            )
+                    })
+                    .when(starts_without_admin, |section| {
                         section.child(
-                            InfoBar::new(Severity::Informational, "Needs administrator rights").message(
+                            InfoBar::new(Severity::Informational, "CPU temperature needs administrator rights").message(
                                 "Turn on automatic start to run it without a prompt, otherwise Windows asks for permission each time the monitor starts.",
                             ),
                         )
@@ -990,7 +1002,7 @@ impl Render for ConfigureWindow {
         let page = match self.page {
             Page::Display => self.render_display_page(cx).into_any_element(),
             Page::Theme => self.render_theme_page(cx).into_any_element(),
-            Page::Sensors => self.render_sensors_page().into_any_element(),
+            Page::Sensors => self.render_sensors_page(cx).into_any_element(),
             Page::WeatherAndPing => self.render_weather_page(cx).into_any_element(),
             Page::Startup => self.render_startup_page(cx).into_any_element(),
         };

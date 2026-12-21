@@ -129,6 +129,39 @@ pub fn is_elevated() -> bool {
     false
 }
 
+#[cfg(windows)]
+pub fn is_cpu_driver_installed() -> bool {
+    use windows::Win32::System::Registry::{
+        HKEY, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY, RegCloseKey, RegOpenKeyExW,
+    };
+    [KEY_WOW64_64KEY, KEY_WOW64_32KEY].into_iter().any(|view| {
+        let mut key = HKEY::default();
+        let path = windows::core::w!("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PawnIO");
+        let opened = unsafe { RegOpenKeyExW(HKEY_LOCAL_MACHINE, path, None, KEY_READ | view, &mut key) }.is_ok();
+        if opened {
+            let _ = unsafe { RegCloseKey(key) };
+        }
+        opened
+    })
+}
+
+#[cfg(not(windows))]
+pub fn is_cpu_driver_installed() -> bool {
+    true
+}
+
+pub fn missing_cpu_temperature_reason() -> &'static str {
+    if !cfg!(windows) {
+        "Your CPU temperature is not supported yet"
+    } else if !is_cpu_driver_installed() {
+        "No CPU temperature: the PawnIO driver is not installed (https://pawnio.eu)"
+    } else if !is_elevated() {
+        "No CPU temperature: the monitor runs without administrator rights"
+    } else {
+        "No CPU temperature from LibreHardwareMonitor yet"
+    }
+}
+
 pub fn list_fans() -> Vec<FanInfo> {
     platform::fans()
 }

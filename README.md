@@ -37,7 +37,7 @@ Everything is in a single `TuringSystemMonitor.exe` with a single **Turing Syste
 - **The monitor** keeps running in the background with an icon in the tray. Right-click it for **Settings**, **Theme editor** and **Exit**.
 - **The theme editor** shows a live preview of a theme and reloads each time `theme.yaml` is saved. Open it from the tray menu or with **Open theme editor** on the Theme page of the settings.
 
-For scripts: `TuringSystemMonitor.exe` alone runs the monitor (or opens the settings if it already runs), `--settings` opens the settings and `--theme-editor [theme]` opens the theme editor.
+For scripts: `TuringSystemMonitor.exe` alone runs the monitor (or opens the settings if it already runs), `--settings` opens the settings and `--theme-editor [theme]` opens the theme editor. `--check-theme <folder or ZIP>` checks a theme.
 
 ![Configuration window](docs/screenshots/configure.png)
 
@@ -164,7 +164,11 @@ Eight more add the weather, a clock and the date:
 | **Gazette**<br>Newspaper front page with a weather box | <img src="res/themes/Minimal%20Gazette%20Dark/preview.png" width="300" alt="Gazette, dark"> | <img src="res/themes/Minimal%20Gazette%20Light/preview.png" width="300" alt="Gazette, light"> |
 | **Hardware**<br>Drawn CPU, graphics card and memory icons with load bars | <img src="res/themes/Minimal%20Hardware%20Dark/preview.png" width="300" alt="Hardware, dark"> | <img src="res/themes/Minimal%20Hardware%20Light/preview.png" width="300" alt="Hardware, light"> |
 
-The same designs for a screen mounted vertically:
+**Cactus** is a portrait theme made by a user, with cacti as progress bars, weather and Ukrainian labels:
+
+<img src="res/themes/Cactus/preview.png" width="240" alt="Cactus">
+
+The modern designs above for a screen mounted vertically:
 
 <details>
 <summary>Portrait, dark</summary>
@@ -184,7 +188,17 @@ Every one shows CPU, GPU and memory load with temperature; most also show networ
 
 ### Making your own theme
 
-Copy a theme folder in `res/themes`, edit its `theme.yaml` and `background.png`, and watch the result live in the theme editor. Keys are described in `res/themes/theme_example.yaml`.
+The easiest way to add a theme is a ZIP: open the settings, go to **Theme**, press **Add ZIP** (or **Add folder**) and choose the file. The theme appears first in the gallery, under **My themes**. Own themes are kept in the `my-themes` folder next to the app, so updates do not touch them.
+
+A theme is one folder with `theme.yaml`, images and, if needed, its own fonts in a `fonts` subfolder. Scripts are not run. To start from an existing theme, copy its folder from `res/themes` to `my-themes`, give it a new name, edit its `theme.yaml` and `background.png`, and watch the result live in the theme editor. Keys are described in `res/themes/theme_example.yaml`.
+
+Progress bars can be drawn with an image: set `BAR_IMAGE` (and `BAR_IMAGE_CAP` for the tip) in a `GRAPH` block, as the `Cactus` theme does.
+
+Before sharing a theme, check it. The command lists missing files, unknown keys and overlapping elements, and renders a preview:
+
+```powershell
+.\TuringSystemMonitor.exe --check-theme "My theme" preview.png | Out-String
+```
 
 The repository also has a [Claude Code](https://claude.com/claude-code) skill for theme work, [`.claude/skills/theme-authoring/SKILL.md`](.claude/skills/theme-authoring/SKILL.md). It holds the rules the renderer enforces (fonts, padding, units, radials, bars, overlap), the metadata that groups variants (`collection: modern`, `family`, `appearance`), and a checklist. With Claude Code open in the repository, ask for a new theme or a fix to an existing one and the skill is used automatically. It works without Claude Code too, as a written guide. `scripts/compare-theme.ps1 -Theme "<name>"` renders a theme with sample values, updates its `preview.png` and saves a side-by-side comparison with a reference image.
 

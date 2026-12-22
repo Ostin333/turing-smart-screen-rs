@@ -1,0 +1,217 @@
+---
+collection: modern
+family: "Cactus"
+appearance: dark
+
+display:
+  DISPLAY_SIZE: 3.5"
+  DISPLAY_ORIENTATION: portrait
+  DISPLAY_RGB_LED: 150, 172, 84
+static_images:
+  BACKGROUND:
+    PATH: background.png
+    X: 0
+    Y: 0
+    WIDTH: 320
+    HEIGHT: 480
+STATS:
+  CPU:
+    PERCENTAGE:
+      INTERVAL: 1
+      TEXT:
+        SHOW: true
+        X: 236
+        Y: 278
+        WIDTH: 74
+        HEIGHT: 26
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 166, 204, 104
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+      GRAPH:
+        SHOW: true
+        X: 12
+        Y: 304
+        WIDTH: 296
+        HEIGHT: 38
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 91, 140, 62
+        BAR_OUTLINE: false
+        BAR_IMAGE: bar.png
+        BAR_IMAGE_CAP: 12
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      INTERVAL: 5
+      TEXT:
+        SHOW: true
+        X: 122
+        Y: 282
+        WIDTH: 104
+        HEIGHT: 22
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 244, 134, 108
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+  GPU:
+    INTERVAL: 2
+    PERCENTAGE:
+      TEXT:
+        SHOW: true
+        X: 236
+        Y: 344
+        WIDTH: 74
+        HEIGHT: 26
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 166, 204, 104
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+      GRAPH:
+        SHOW: true
+        X: 12
+        Y: 370
+        WIDTH: 296
+        HEIGHT: 38
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 91, 140, 62
+        BAR_OUTLINE: false
+        BAR_IMAGE: bar.png
+        BAR_IMAGE_CAP: 12
+        BACKGROUND_IMAGE: background.png
+    TEMPERATURE:
+      TEXT:
+        SHOW: true
+        X: 122
+        Y: 348
+        WIDTH: 104
+        HEIGHT: 22
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 244, 134, 108
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+  MEMORY:
+    INTERVAL: 5
+    VIRTUAL:
+      GRAPH:
+        SHOW: true
+        X: 12
+        Y: 436
+        WIDTH: 296
+        HEIGHT: 38
+        MIN_VALUE: 0
+        MAX_VALUE: 100
+        BAR_COLOR: 91, 140, 62
+        BAR_OUTLINE: false
+        BAR_IMAGE: bar.png
+        BAR_IMAGE_CAP: 12
+        BACKGROUND_IMAGE: background.png
+      PERCENT_TEXT:
+        SHOW: true
+        X: 236
+        Y: 410
+        WIDTH: 74
+        HEIGHT: 26
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 30
+        FONT_COLOR: 166, 204, 104
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+      USED:
+        SHOW: true
+        X: 122
+        Y: 414
+        WIDTH: 104
+        HEIGHT: 22
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 244, 134, 108
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        SHOW_UNIT: true
+  DATE:
+    INTERVAL: 1
+    HOUR:
+      TEXT:
+        SHOW: true
+        X: 10
+        Y: 14
+        WIDTH: 178
+        HEIGHT: 48
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 58
+        FONT_COLOR: 250, 226, 176
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        FORMAT: HH:mm
+    DAY:
+      TEXT:
+        SHOW: true
+        X: 12
+        Y: 68
+        WIDTH: 136
+        HEIGHT: 22
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 236, 190, 112
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+        FORMAT: dd.MM.yyyy
+  WEATHER:
+    INTERVAL: 600
+    TEMPERATURE:
+      TEXT:
+        SHOW: true
+        X: 12
+        Y: 112
+        WIDTH: 160
+        HEIGHT: 34
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 38
+        FONT_COLOR: 250, 226, 176
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+    HUMIDITY:
+      TEXT:
+        SHOW: true
+        X: 88
+        Y: 178
+        WIDTH: 62
+        HEIGHT: 22
+        FONT: cactus/Cactus.ttf
+        FONT_SIZE: 22
+        FONT_COLOR: 166, 204, 104
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt
+    WEATHER_DESCRIPTION:
+      TEXT:
+        SHOW: true
+        X: 12
+        Y: 154
+        WIDTH: 176
+        HEIGHT: 20
+        FONT: roboto/Roboto-Bold.ttf
+        FONT_SIZE: 14
+        FONT_COLOR: 250, 226, 176
+        BACKGROUND_IMAGE: background.png
+        ALIGN: left
+        ANCHOR: lt

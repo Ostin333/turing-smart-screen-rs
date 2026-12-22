@@ -122,7 +122,7 @@ pub struct ThemeEditor {
 impl ThemeEditor {
     pub fn new(config: AppConfig, theme_name: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let theme_names: Vec<SharedString> =
-            Theme::list(&paths::themes_dir()).into_iter().map(SharedString::from).collect();
+            Theme::list_all().into_iter().map(SharedString::from).collect();
         let selected = theme_names.iter().position(|name| name.as_ref() == theme_name).map(IndexPath::new);
         let theme_select =
             cx.new(|cx| SelectState::new(SearchableVec::new(theme_names), selected, window, cx).searchable(true));
@@ -524,7 +524,7 @@ impl Render for ThemeEditor {
                     .leading(InfoBar::new(severity, title).when_some(message, |bar, message| bar.message(message)))
                     .trailing(
                         Button::new("open-folder").label("Open theme folder").on_click(cx.listener(|this, _, _, _| {
-                            let folder = paths::themes_dir().join(&this.theme_name);
+                            let folder = paths::theme_dir(&this.theme_name);
                             if let Err(error) = open::that_detached(&folder) {
                                 tracing::warn!("Cannot open {}: {error}", folder.display());
                             }

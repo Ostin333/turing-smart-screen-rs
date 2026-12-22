@@ -10,6 +10,7 @@ mod locale_patterns;
 pub mod scheduler;
 pub mod screen;
 pub mod stats;
+pub mod theme_package;
 pub mod themed;
 
 pub use custom_sensors::{CustomSensor, create_custom_sensor};

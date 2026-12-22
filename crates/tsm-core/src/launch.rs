@@ -8,12 +8,14 @@ use anyhow::{Context, Result};
 
 pub const SETTINGS_FLAG: &str = "--settings";
 pub const THEME_EDITOR_FLAG: &str = "--theme-editor";
+pub const CHECK_THEME_FLAG: &str = "--check-theme";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Monitor,
     Settings,
     ThemeEditor,
+    CheckTheme,
 }
 
 impl Mode {
@@ -29,6 +31,8 @@ impl Mode {
                 mode = Mode::Settings;
             } else if arg == THEME_EDITOR_FLAG {
                 mode = Mode::ThemeEditor;
+            } else if arg == CHECK_THEME_FLAG {
+                return Mode::CheckTheme;
             }
         }
         mode
@@ -39,6 +43,7 @@ impl Mode {
             Mode::Monitor => None,
             Mode::Settings => Some(SETTINGS_FLAG),
             Mode::ThemeEditor => Some(THEME_EDITOR_FLAG),
+            Mode::CheckTheme => Some(CHECK_THEME_FLAG),
         }
     }
 }
@@ -79,5 +84,6 @@ mod tests {
         assert_eq!(Mode::from_args(["app", "-t", "3"]), Mode::Monitor);
         assert_eq!(Mode::from_args(["app", "--settings", "--page", "theme"]), Mode::Settings);
         assert_eq!(Mode::from_args(["app", "--theme-editor", "tm-landscape"]), Mode::ThemeEditor);
+        assert_eq!(Mode::from_args(["app", "--check-theme", "Cactus"]), Mode::CheckTheme);
     }
 }

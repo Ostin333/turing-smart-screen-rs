@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{bail, Context, Result};
-use image::{imageops, RgbImage};
+use image::{imageops, RgbImage, RgbaImage};
 use tsm_core::{Orientation, Rgb};
 
 use crate::comm::LcdComm;
@@ -67,6 +67,8 @@ pub struct ProgressBar {
     pub value: f64,
     pub bar_color: Rgb,
     pub bar_outline: bool,
+    pub bar_image: Option<PathBuf>,
+    pub bar_image_cap: u32,
     pub background: TextBackground,
     pub reverse_direction: bool,
 }
@@ -83,6 +85,8 @@ impl Default for ProgressBar {
             value: 50.0,
             bar_color: (0, 0, 0),
             bar_outline: true,
+            bar_image: None,
+            bar_image_cap: 0,
             background: TextBackground::default(),
             reverse_direction: false,
         }
@@ -189,6 +193,33 @@ impl Default for RadialProgressBar {
             bar_background_color: (0, 0, 0),
             draw_bar_background: false,
             bar_decoration: String::new(),
+        }
+    }
+}
+
+fn paste_filled_bar(image: &mut RgbImage, art: &RgbaImage, filled: u32, cap: u32, horizontal: bool, reverse: bool) {
+    let (width, height) = image.dimensions();
+    let extent = if horizontal { width } else { height };
+    if filled == 0 {
+        return;
+    }
+    let cap = cap.min(extent);
+    let filled = if cap == 0 { filled } else { filled.max(cap + 2) }.min(extent);
+    let starts_at_origin = horizontal != reverse;
+    let from_start = |offset: u32| if starts_at_origin { offset } else { extent - 1 - offset };
+    for offset in 0..filled {
+        let in_cap = offset >= filled - cap;
+        let source = from_start(if in_cap { extent - filled + offset } else { offset });
+        let target = from_start(offset);
+        for across in 0..if horizontal { height } else { width } {
+            let (from, to) =
+                if horizontal { ((source, across), (target, across)) } else { ((across, source), (across, target)) };
+            let [red, green, blue, alpha] = art.get_pixel(from.0, from.1).0;
+            let pixel = image.get_pixel_mut(to.0, to.1);
+            for (under, over) in pixel.0.iter_mut().zip([red, green, blue]) {
+                let blended = u32::from(over) * u32::from(alpha) + u32::from(*under) * (255 - u32::from(alpha));
+                *under = ((blended + 127) / 255) as u8;
+            }
         }
     }
 }
@@ -627,6 +658,7 @@ fn solid_image(width: u32, height: u32, color: Rgb) -> RgbImage {
 pub struct Lcd {
     comm: Box<dyn LcdComm>,
     image_cache: HashMap<PathBuf, Arc<RgbImage>>,
+    bar_image_cache: HashMap<(PathBuf, u32, u32), Arc<RgbaImage>>,
     font_cache: HashMap<(PathBuf, u32), Arc<LoadedFont>>,
     text_bbox_cache: HashMap<(i32, i32), (i32, i32, i32, i32)>,
 }
@@ -636,6 +668,7 @@ impl Lcd {
         Self {
             comm,
             image_cache: HashMap::new(),
+            bar_image_cache: HashMap::new(),
             font_cache: HashMap::new(),
             text_bbox_cache: HashMap::new(),
         }
@@ -665,6 +698,20 @@ impl Lcd {
         tracing::debug!("Bitmap {} is now loaded in the cache", path.display());
         let image = Arc::new(image.to_rgb8());
         self.image_cache.insert(path.to_path_buf(), Arc::clone(&image));
+        Ok(image)
+    }
+
+    fn open_bar_image(&mut self, path: &Path, width: u32, height: u32) -> Result<Arc<RgbaImage>> {
+        let key = (path.to_path_buf(), width, height);
+        if let Some(image) = self.bar_image_cache.get(&key) {
+            return Ok(Arc::clone(image));
+        }
+        let mut image = image::open(path).with_context(|| format!("Cannot open image {}", path.display()))?.to_rgba8();
+        if image.dimensions() != (width, height) {
+            image = imageops::resize(&image, width, height, imageops::FilterType::CatmullRom);
+        }
+        let image = Arc::new(image);
+        self.bar_image_cache.insert(key, Arc::clone(&image));
         Ok(image)
     }
 
@@ -810,6 +857,12 @@ impl Lcd {
         let fraction = (value - bar.min_value) / (bar.max_value - bar.min_value);
         let horizontal = bar.width > bar.height;
         let extent = if horizontal { bar.width } else { bar.height } as f64;
+        if let Some(path) = &bar.bar_image {
+            let art = self.open_bar_image(path, bar.width, bar.height)?;
+            let filled = (fraction * extent).round() as u32;
+            paste_filled_bar(&mut image, &art, filled, bar.bar_image_cap, horizontal, bar.reverse_direction);
+            return self.show(&image, bar.x, bar.y);
+        }
         let filled = (fraction * extent - 1.0).max(0.0);
 
         let (mut x1, mut y1, mut x2, mut y2) = (0.0, 0.0, width as f64 - 1.0, height as f64 - 1.0);
@@ -1045,6 +1098,25 @@ impl Lcd {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn filled_bar(filled: u32, cap: u32, horizontal: bool, reverse: bool) -> Vec<u8> {
+        let (width, height) = if horizontal { (10, 1) } else { (1, 10) };
+        let art = RgbaImage::from_fn(width, height, |x, y| image::Rgba([(x + y + 1) as u8, 0, 0, 255]));
+        let mut image = RgbImage::new(width, height);
+        paste_filled_bar(&mut image, &art, filled, cap, horizontal, reverse);
+        image.pixels().map(|pixel| pixel.0[0]).collect()
+    }
+
+    #[test]
+    fn bar_image_is_revealed_and_keeps_its_tip() {
+        assert_eq!(filled_bar(0, 2, true, false), [0; 10]);
+        assert_eq!(filled_bar(5, 0, true, false), [1, 2, 3, 4, 5, 0, 0, 0, 0, 0]);
+        assert_eq!(filled_bar(5, 2, true, false), [1, 2, 3, 9, 10, 0, 0, 0, 0, 0]);
+        assert_eq!(filled_bar(10, 2, true, false), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+        assert_eq!(filled_bar(5, 2, true, true), [0, 0, 0, 0, 0, 1, 2, 8, 9, 10]);
+        assert_eq!(filled_bar(5, 2, false, false), [0, 0, 0, 0, 0, 1, 2, 8, 9, 10]);
+        assert_eq!(filled_bar(5, 2, false, true), [1, 2, 3, 9, 10, 0, 0, 0, 0, 0]);
+    }
 
     fn roboto(size: u32) -> LoadedFont {
         LoadedFont::load(&tsm_core::paths::fonts_dir().join("roboto/Roboto-Black.ttf"), size).unwrap()

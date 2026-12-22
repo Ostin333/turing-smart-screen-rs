@@ -211,11 +211,12 @@ pub struct ThemeInfo {
     pub family: Option<String>,
     pub appearance: Option<Appearance>,
     pub orientation: Orientation,
+    pub is_own: bool,
 }
 
 impl ThemeInfo {
     pub fn is_modern(&self) -> bool {
-        self.collection.as_deref().is_some_and(|collection| collection.trim().eq_ignore_ascii_case(MODERN_COLLECTION))
+        !self.is_own && self.collection.as_deref().is_some_and(|collection| collection.trim().eq_ignore_ascii_case(MODERN_COLLECTION))
     }
 
     pub fn family_name(&self) -> &str {
@@ -225,6 +226,19 @@ impl ThemeInfo {
     pub fn appearance_or_dark(&self) -> Appearance {
         self.appearance.unwrap_or(Appearance::Dark)
     }
+}
+
+pub fn scan_all_themes() -> Vec<ThemeInfo> {
+    let mut themes = scan_themes(&tsm_core::paths::user_themes_dir());
+    for theme in &mut themes {
+        theme.is_own = true;
+    }
+    for theme in scan_themes(&tsm_core::paths::themes_dir()) {
+        if !themes.iter().any(|own| own.name == theme.name) {
+            themes.push(theme);
+        }
+    }
+    themes
 }
 
 pub fn scan_themes(themes_dir: &Path) -> Vec<ThemeInfo> {
@@ -247,6 +261,7 @@ fn theme_info_from(name: String, data: &Value) -> ThemeInfo {
         family: text(&data["family"]),
         appearance: data["appearance"].as_str().and_then(Appearance::from_metadata),
         orientation: Orientation::from_metadata(data["display"]["DISPLAY_ORIENTATION"].str_or("portrait")),
+        is_own: false,
         name,
     }
 }
@@ -276,7 +291,11 @@ pub fn group_families<'a>(themes: &[&'a ThemeInfo]) -> Vec<ThemeFamily<'a>> {
 }
 
 pub fn legacy_themes<'a>(themes: &[&'a ThemeInfo]) -> Vec<&'a ThemeInfo> {
-    themes.iter().copied().filter(|theme| !theme.is_modern()).collect()
+    themes.iter().copied().filter(|theme| !theme.is_own && !theme.is_modern()).collect()
+}
+
+pub fn own_themes<'a>(themes: &[&'a ThemeInfo]) -> Vec<&'a ThemeInfo> {
+    themes.iter().copied().filter(|theme| theme.is_own).collect()
 }
 
 pub fn pick_variant<'a>(
@@ -535,11 +554,25 @@ mod tests {
             family: family.map(str::to_owned),
             appearance: Some(appearance),
             orientation,
+            is_own: false,
         }
     }
 
     use Appearance::{Dark, Light};
     use Orientation::{Landscape, Portrait};
+
+    #[test]
+    fn own_themes_stay_out_of_the_other_sections() {
+        let mut own = theme("Mine", Some("Fluent"), Dark, Portrait);
+        own.is_own = true;
+        let bundled = theme("Fluent Dark", Some("Fluent"), Dark, Portrait);
+        let legacy = theme("Old", None, Dark, Portrait);
+        let all = [&own, &bundled, &legacy];
+        let names = |themes: Vec<&ThemeInfo>| themes.iter().map(|theme| theme.name.clone()).collect::<Vec<_>>();
+        assert_eq!(names(own_themes(&all)), ["Mine"]);
+        assert_eq!(names(legacy_themes(&all)), ["Old"]);
+        assert_eq!(names(group_families(&all)[0].variants.clone()), ["Fluent Dark"]);
+    }
 
     #[test]
     fn metadata_is_read_from_yaml() {

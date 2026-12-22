@@ -32,6 +32,15 @@ pub fn themes_dir() -> PathBuf {
     res_dir().join("themes")
 }
 
+pub fn user_themes_dir() -> PathBuf {
+    program_dir().join("my-themes")
+}
+
+pub fn theme_dir(name: &str) -> PathBuf {
+    let own = user_themes_dir().join(name);
+    if own.join("theme.yaml").is_file() { own } else { themes_dir().join(name) }
+}
+
 pub fn fonts_dir() -> PathBuf {
     res_dir().join("fonts")
 }

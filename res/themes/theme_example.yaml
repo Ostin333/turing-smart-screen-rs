@@ -98,6 +98,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -169,6 +171,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -290,6 +294,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -361,6 +367,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -420,6 +428,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -487,6 +497,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -598,6 +610,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -665,6 +679,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -732,6 +748,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -799,6 +817,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -857,6 +877,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -910,6 +932,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -1021,6 +1045,8 @@ STATS:
         MAX_VALUE: 100
         BAR_COLOR: 255, 0, 0
         BAR_OUTLINE: False
+        # BAR_IMAGE: bar.png
+        # BAR_IMAGE_CAP: 12
         # BACKGROUND_COLOR: 0, 0, 0
         BACKGROUND_IMAGE: background.png
         REVERSE_DIRECTION: False
@@ -1121,8 +1147,105 @@ STATS:
         BACKGROUND_IMAGE: background.png
         ALIGN: left  # left / center / right
         ANCHOR: lt   # Check https://pillow.readthedocs.io/en/stable/handbook/text-anchors.html
+    READ:
+      TEXT:
+        SHOW: False
+        RATE_UNIT: M
+        X: 10
+        Y: 300
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+      LINE_GRAPH:
+        SHOW: False
+        X: 10
+        Y: 320
+        WIDTH: 100
+        HEIGHT: 40
+        MIN_VALUE: 0
+        MAX_VALUE: 100000000
+        HISTORY_SIZE: 60
+        AUTOSCALE: True
+        LINE_COLOR: 61, 184, 225
+        LINE_WIDTH: 2
+        AXIS: False
+        BACKGROUND_IMAGE: background.png
+    WRITE:
+      TEXT:
+        SHOW: False
+        RATE_UNIT: M
+        X: 120
+        Y: 300
+        FONT: roboto-mono/RobotoMono-Regular.ttf
+        FONT_SIZE: 16
+        FONT_COLOR: 255, 255, 255
+        BACKGROUND_IMAGE: background.png
+      LINE_GRAPH:
+        SHOW: False
+        X: 120
+        Y: 320
+        WIDTH: 100
+        HEIGHT: 40
+        MIN_VALUE: 0
+        MAX_VALUE: 100000000
+        HISTORY_SIZE: 60
+        AUTOSCALE: True
+        LINE_COLOR: 61, 184, 225
+        LINE_WIDTH: 2
+        AXIS: False
+        BACKGROUND_IMAGE: background.png
   NET:
     INTERVAL: 1
+    ALL:
+      UPLOAD:
+        TEXT:
+          SHOW: False
+          RATE_UNIT: M
+          X: 10
+          Y: 380
+          FONT: roboto-mono/RobotoMono-Regular.ttf
+          FONT_SIZE: 16
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+        LINE_GRAPH:
+          SHOW: False
+          X: 10
+          Y: 400
+          WIDTH: 100
+          HEIGHT: 40
+          MIN_VALUE: 0
+          MAX_VALUE: 100000000
+          HISTORY_SIZE: 60
+          AUTOSCALE: True
+          LINE_COLOR: 61, 184, 225
+          LINE_WIDTH: 2
+          AXIS: False
+          BACKGROUND_IMAGE: background.png
+      DOWNLOAD:
+        TEXT:
+          SHOW: False
+          RATE_UNIT: M
+          X: 120
+          Y: 380
+          FONT: roboto-mono/RobotoMono-Regular.ttf
+          FONT_SIZE: 16
+          FONT_COLOR: 255, 255, 255
+          BACKGROUND_IMAGE: background.png
+        LINE_GRAPH:
+          SHOW: False
+          X: 120
+          Y: 400
+          WIDTH: 100
+          HEIGHT: 40
+          MIN_VALUE: 0
+          MAX_VALUE: 100000000
+          HISTORY_SIZE: 60
+          AUTOSCALE: True
+          LINE_COLOR: 61, 184, 225
+          LINE_WIDTH: 2
+          AXIS: False
+          BACKGROUND_IMAGE: background.png
     WLO:
       UPLOAD:
         TEXT:

@@ -2,7 +2,6 @@
 
 use serde_yaml_ng::Value;
 use tsm_core::Theme;
-use tsm_core::paths::fonts_dir;
 use tsm_core::theme::ValueExt;
 use tsm_lcd::{LineGraph, ProgressBar, RadialProgressBar, Text, TextBackground};
 
@@ -37,7 +36,7 @@ pub fn text_from_theme(theme: &Theme, data: &Value, text: String) -> Text {
         y: data["Y"].i64_or(0) as i32,
         width: data["WIDTH"].i64_or(0).max(0) as u32,
         height: data["HEIGHT"].i64_or(0).max(0) as u32,
-        font: fonts_dir().join(data["FONT"].str_or(DEFAULT_TEXT_FONT)),
+        font: theme.font(data["FONT"].str_or(DEFAULT_TEXT_FONT)),
         font_size: data["FONT_SIZE"].i64_or(10).max(0) as u32,
         font_color: data["FONT_COLOR"].color_or((0, 0, 0)),
         background: background(theme, data, (255, 255, 255)),
@@ -106,6 +105,8 @@ impl Screen {
             max_value: data["MAX_VALUE"].f64_or(100.0),
             bar_color: data["BAR_COLOR"].color_or((0, 0, 0)),
             bar_outline: data["BAR_OUTLINE"].bool_or(false),
+            bar_image: data["BAR_IMAGE"].as_str().filter(|name| !name.is_empty()).map(|name| self.theme().file(name)),
+            bar_image_cap: data["BAR_IMAGE_CAP"].i64_or(0).max(0) as u32,
             background: background(self.theme(), data, (255, 255, 255)),
             reverse_direction: data["REVERSE_DIRECTION"].bool_or(false),
         };
@@ -151,7 +152,7 @@ impl Screen {
             bar_color: data["BAR_COLOR"].color_or((0, 0, 0)),
             text: Some(text),
             with_text: true,
-            font: fonts_dir().join(data["FONT"].str_or(DEFAULT_TEXT_FONT)),
+            font: self.theme().font(data["FONT"].str_or(DEFAULT_TEXT_FONT)),
             font_size: data["FONT_SIZE"].i64_or(10).max(0) as u32,
             font_color: data["FONT_COLOR"].color_or((0, 0, 0)),
             background_color: data["BACKGROUND_COLOR"].color_or((0, 0, 0)),
@@ -197,7 +198,7 @@ impl Screen {
             line_width: data["LINE_WIDTH"].i64_or(2).max(0) as u32,
             graph_axis: data["AXIS"].bool_or(false),
             axis_color: data["AXIS_COLOR"].color_or(line_color),
-            axis_font: fonts_dir().join(data["AXIS_FONT"].str_or(DEFAULT_AXIS_FONT)),
+            axis_font: self.theme().font(data["AXIS_FONT"].str_or(DEFAULT_AXIS_FONT)),
             axis_font_size: data["AXIS_FONT_SIZE"].i64_or(10).max(0) as u32,
             background: background(self.theme(), data, (0, 0, 0)),
             ..Default::default()

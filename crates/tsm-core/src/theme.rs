@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -21,6 +22,8 @@ impl Orientation {
     }
 }
 
+const FALLBACK_FONT: &str = "roboto/Roboto-Regular.ttf";
+
 pub const DEFAULT_DISPLAY_SIZE: &str = "3.5\"";
 
 #[derive(Debug, Clone)]
@@ -32,20 +35,38 @@ pub struct Theme {
 
 impl Theme {
     pub fn load(name: &str) -> Result<Self> {
-        Self::load_from(&crate::paths::themes_dir(), name)
+        Self::load_dir(&crate::paths::theme_dir(name), &crate::paths::themes_dir())
     }
 
     pub fn load_from(themes_dir: &Path, name: &str) -> Result<Self> {
-        let dir = themes_dir.join(name);
+        Self::load_dir(&themes_dir.join(name), themes_dir)
+    }
+
+    pub fn load_dir(dir: &Path, defaults_dir: &Path) -> Result<Self> {
+        let name = dir.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
         let theme_file = dir.join("theme.yaml");
         tracing::info!("Loading theme {name} from {}", theme_file.display());
         let mut data = read_yaml(&theme_file)?;
-        let defaults = read_yaml(&themes_dir.join("default.yaml"))?;
+        let defaults = read_yaml(&defaults_dir.join("default.yaml"))?;
         if data.is_null() {
             data = Value::Mapping(Mapping::new());
         }
         copy_default(&defaults, &mut data);
-        Ok(Self { name: name.to_owned(), dir, data })
+        let theme = Self { name, dir: dir.to_path_buf(), data };
+        for font in theme.missing_fonts() {
+            tracing::warn!("Font {font} of theme {} is missing, using {FALLBACK_FONT} instead", theme.name);
+        }
+        Ok(theme)
+    }
+
+    pub fn list_all() -> Vec<String> {
+        let mut names = Self::list(&crate::paths::user_themes_dir());
+        for name in Self::list(&crate::paths::themes_dir()) {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        names
     }
 
     pub fn list(themes_dir: &Path) -> Vec<String> {
@@ -110,8 +131,46 @@ impl Theme {
         self.dir.join(relative)
     }
 
+    pub fn find_font(&self, relative: &str) -> Option<PathBuf> {
+        [self.dir.join("fonts"), self.dir.clone(), crate::paths::fonts_dir()]
+            .into_iter()
+            .map(|folder| folder.join(relative))
+            .find(|path| path.is_file())
+    }
+
+    pub fn font(&self, relative: &str) -> PathBuf {
+        self.find_font(relative).unwrap_or_else(|| crate::paths::fonts_dir().join(FALLBACK_FONT))
+    }
+
+    pub fn missing_fonts(&self) -> Vec<String> {
+        self.referenced(&["FONT", "AXIS_FONT"]).into_iter().filter(|font| self.find_font(font).is_none()).collect()
+    }
+
+    pub fn referenced(&self, keys: &[&str]) -> BTreeSet<String> {
+        let mut found = BTreeSet::new();
+        collect_shown_strings(&self.data, keys, &mut found);
+        found
+    }
+
     pub fn preview_file(&self) -> PathBuf {
         self.dir.join("preview.png")
+    }
+}
+
+fn collect_shown_strings(value: &Value, keys: &[&str], found: &mut BTreeSet<String>) {
+    let Value::Mapping(entries) = value else {
+        return;
+    };
+    if entries.get("SHOW").is_some_and(|show| !show.bool_or(false)) {
+        return;
+    }
+    for (key, child) in entries {
+        match (key.as_str(), child.as_str()) {
+            (Some(key), Some(text)) if keys.contains(&key) && !text.is_empty() => {
+                found.insert(text.to_owned());
+            }
+            _ => collect_shown_strings(child, keys, found),
+        }
     }
 }
 

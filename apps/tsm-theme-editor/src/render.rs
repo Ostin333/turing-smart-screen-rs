@@ -18,7 +18,7 @@ pub struct RenderedTheme {
 }
 
 pub fn theme_file(theme_name: &str) -> PathBuf {
-    paths::themes_dir().join(theme_name).join("theme.yaml")
+    paths::theme_dir(theme_name).join("theme.yaml")
 }
 
 pub fn render(

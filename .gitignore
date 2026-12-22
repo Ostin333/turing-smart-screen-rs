@@ -16,3 +16,5 @@ tsm-theme-editor-*.png
 *.swp
 Thumbs.db
 desktop.ini
+
+/my-themes/

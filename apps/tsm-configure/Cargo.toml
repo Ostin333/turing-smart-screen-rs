@@ -17,6 +17,7 @@ serialport = "4.10.1"
 sysinfo = "0.40.5"
 tracing = "0.1.44"
 tsm-core = { version = "0.1.0", path = "../../crates/tsm-core" }
+tsm-monitor = { version = "0.1.0", path = "../../crates/tsm-monitor" }
 tsm-sensors = { version = "0.1.0", path = "../../crates/tsm-sensors" }
 tsm-ui = { version = "0.1.0", path = "../../crates/tsm-ui" }
 

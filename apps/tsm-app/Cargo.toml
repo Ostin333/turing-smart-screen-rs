@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 tsm-core = { version = "0.1.0", path = "../../crates/tsm-core" }
+tsm-monitor = { version = "0.1.0", path = "../../crates/tsm-monitor" }
 tsm-main = { version = "0.1.0", path = "../tsm-main" }
 tsm-configure = { version = "0.1.0", path = "../tsm-configure" }
 tsm-theme-editor = { version = "0.1.0", path = "../tsm-theme-editor" }

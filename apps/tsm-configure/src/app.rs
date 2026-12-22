@@ -14,11 +14,12 @@ use gpui_kit::component::{h_flex, v_flex, Disableable as _, IconName, IndexPath}
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     canvas, div, point, px, AppContext as _, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Pixels, Render, RenderImage, ScrollHandle, SharedString, StatefulInteractiveElement,
+    KeyDownEvent, ParentElement, PathPromptOptions, Pixels, Render, RenderImage, ScrollHandle, SharedString, StatefulInteractiveElement,
     Styled, Subscription, Window,
 };
 use tsm_core::config_file::ConfigFile;
 use tsm_core::{paths, AppConfig, HwSensors};
+use tsm_monitor::theme_package::{self, ImportedTheme};
 use tsm_ui::{
     hsla, palette, render_image_from_rgba, spacing, CommandBar, ImagePreview, InfoBar, NavItem, NavigationPane,
     PageHeader, SegmentedControl, Severity, SettingsCard, SettingsSection, Text, ThemeCard, Tone, THEME_CARD_WIDTH,
@@ -177,7 +178,7 @@ fn input(value: &str, window: &mut Window, cx: &mut Context<ConfigureWindow>) ->
 
 impl ConfigureWindow {
     pub fn new(page: Page, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let themes = model::scan_themes(&paths::themes_dir());
+        let themes = model::scan_all_themes();
         let config = AppConfig::load_default();
         let (settings, status) = match &config {
             Ok(config) => (Settings::from_config(config, &themes), None),
@@ -272,6 +273,11 @@ impl ConfigureWindow {
             }));
         }
 
+        subscriptions.push(cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() {
+                this.refresh_own_themes(cx);
+            }
+        }));
         window.observe_window_appearance(tsm_ui::theme::follow_system_appearance).detach();
 
         let saved_modern = themes.iter().find(|theme| theme.name == settings.theme && theme.is_modern());
@@ -407,8 +413,16 @@ impl ConfigureWindow {
         cx.notify();
     }
 
-    fn theme_grid(&self) -> (Vec<ThemeGridCard>, Vec<ThemeGridCard>) {
+    fn theme_grid(&self) -> [Vec<ThemeGridCard>; 3] {
         let themes = model::themes_for_size(&self.themes, &self.settings.size);
+        let own = model::own_themes(&themes)
+            .into_iter()
+            .map(|theme| ThemeGridCard {
+                theme: theme.name.clone(),
+                title: theme.name.clone(),
+                caption: Some(theme.orientation.label().to_owned()),
+            })
+            .collect();
         let modern = model::group_families(&themes)
             .iter()
             .filter_map(|family| {
@@ -424,7 +438,7 @@ impl ConfigureWindow {
             .into_iter()
             .map(|theme| ThemeGridCard { theme: theme.name.clone(), title: theme.name.clone(), caption: None })
             .collect();
-        (modern, legacy)
+        [own, modern, legacy]
     }
 
     fn set_variant(&mut self, appearance: Appearance, orientation: Orientation, cx: &mut Context<Self>) {
@@ -456,9 +470,9 @@ impl ConfigureWindow {
             _ => return,
         };
         cx.stop_propagation();
-        let (modern, legacy) = self.theme_grid();
-        let sections = [modern.len(), legacy.len()];
-        let cards: Vec<ThemeGridCard> = modern.into_iter().chain(legacy).collect();
+        let grid = self.theme_grid();
+        let sections = grid.each_ref().map(Vec::len);
+        let cards: Vec<ThemeGridCard> = grid.into_iter().flatten().collect();
         if cards.is_empty() {
             return;
         }
@@ -480,18 +494,16 @@ impl ConfigureWindow {
                 names.push(theme.name.clone());
             }
         }
-        let themes_dir = paths::themes_dir();
         cx.spawn(async move |this, cx| {
             for batch in names.chunks(THUMBNAIL_BATCH) {
                 let batch = batch.to_vec();
-                let themes_dir = themes_dir.clone();
                 let loaded = cx
                     .background_executor()
                     .spawn(async move {
                         batch
                             .into_iter()
                             .map(|name| {
-                                let thumbnail = load_thumbnail(&themes_dir.join(&name).join("preview.png"));
+                                let thumbnail = load_thumbnail(&paths::theme_dir(&name).join("preview.png"));
                                 (name, thumbnail)
                             })
                             .collect::<Vec<_>>()
@@ -511,8 +523,78 @@ impl ConfigureWindow {
         .detach();
     }
 
+    fn rescan_themes(&mut self, cx: &mut Context<Self>) {
+        self.themes = model::scan_all_themes();
+        self.load_thumbnails(cx);
+        cx.notify();
+    }
+
+    fn refresh_own_themes(&mut self, cx: &mut Context<Self>) {
+        let known: Vec<&str> = self.themes.iter().filter(|theme| theme.is_own).map(|theme| theme.name.as_str()).collect();
+        let present: Vec<String> =
+            model::scan_themes(&paths::user_themes_dir()).into_iter().map(|theme| theme.name).collect();
+        if known != present {
+            self.rescan_themes(cx);
+        }
+    }
+
+    fn choose_theme_to_add(&mut self, from_folder: bool, cx: &mut Context<Self>) {
+        let choice = cx.prompt_for_paths(PathPromptOptions {
+            files: !from_folder,
+            directories: from_folder,
+            multiple: false,
+            prompt: Some("Add".into()),
+        });
+        cx.spawn(async move |this, cx| {
+            let path = match choice.await {
+                Ok(Ok(Some(paths))) => paths.into_iter().next(),
+                Ok(Err(error)) => {
+                    let _ = this.update(cx, |this, cx| this.show_status(Severity::Error, format!("{error:#}"), cx));
+                    None
+                }
+                _ => None,
+            };
+            let Some(path) = path else { return };
+            let _ = this.update(cx, |this, cx| this.show_status(Severity::Informational, "Adding the theme", cx));
+            let result = cx
+                .background_executor()
+                .spawn(async move { theme_package::import(&path, &paths::user_themes_dir(), &paths::themes_dir()) })
+                .await;
+            let _ = this.update(cx, |this, cx| this.on_themes_added(result, cx));
+        })
+        .detach();
+    }
+
+    fn show_status(&mut self, severity: Severity, message: impl Into<SharedString>, cx: &mut Context<Self>) {
+        self.status = Some((severity, message.into()));
+        cx.notify();
+    }
+
+    fn on_themes_added(&mut self, result: anyhow::Result<Vec<ImportedTheme>>, cx: &mut Context<Self>) {
+        self.rescan_themes(cx);
+        let imported = match result {
+            Ok(imported) => imported,
+            Err(error) => return self.show_status(Severity::Error, format!("{error:#}"), cx),
+        };
+        let names = imported.iter().map(|theme| theme.name.as_str()).collect::<Vec<_>>().join(", ");
+        let shown = theme_names(&self.themes, &self.settings.size);
+        let Some(first) = imported.iter().find(|theme| shown.contains(&theme.name)) else {
+            let message = format!("Added {names}, but it is made for another screen size than {}", self.settings.size);
+            return self.show_status(Severity::Warning, message, cx);
+        };
+        self.select_theme(first.name.clone(), cx);
+        let warnings: Vec<&str> = imported.iter().flat_map(|theme| &theme.warnings).map(String::as_str).collect();
+        match warnings.first() {
+            None => self.show_status(Severity::Success, format!("Added {names}. Press Apply to show it on the screen"), cx),
+            Some(warning) => {
+                let more = if warnings.len() > 1 { format!(" (and {} more)", warnings.len() - 1) } else { String::new() };
+                self.show_status(Severity::Warning, format!("Added {names}. {warning}{more}"), cx);
+            }
+        }
+    }
+
     fn load_preview(&mut self) {
-        let path = paths::themes_dir().join(&self.settings.theme).join("preview.png");
+        let path = paths::theme_dir(&self.settings.theme).join("preview.png");
         self.preview = image::open(path).ok().map(|image| render_image_from_rgba(&image.to_rgba8()));
     }
 
@@ -688,11 +770,13 @@ impl ConfigureWindow {
     }
 
     fn render_theme_page(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let (modern, legacy) = self.theme_grid();
+        let [own, modern, legacy] = self.theme_grid();
+        let has_own = !own.is_empty();
         let has_modern = !modern.is_empty();
         let has_legacy = !legacy.is_empty();
-        let modern_grid = self.render_theme_cards("modern-theme", modern, true, cx);
-        let legacy_grid = self.render_theme_cards("legacy-theme", legacy, !has_modern, cx);
+        let modern_grid = self.render_theme_cards("modern-theme", modern, !has_own, cx);
+        let legacy_grid = self.render_theme_cards("legacy-theme", legacy, !has_own && !has_modern, cx);
+        let own_grid = self.render_theme_cards("own-theme", own, true, cx);
         let appearance_index = APPEARANCES.iter().position(|item| *item == self.appearance).unwrap_or(0);
         let orientation_index = ORIENTATIONS.iter().position(|item| *item == self.orientation).unwrap_or(0);
         v_flex()
@@ -702,6 +786,25 @@ impl ConfigureWindow {
             )))
             .child(
                 SettingsSection::new()
+                    .child(
+                        SettingsCard::new("add-theme", "Add your own theme")
+                            .icon(IconName::Plus)
+                            .description("Pick a theme ZIP or folder. It appears first, under My themes")
+                            .control(
+                                h_flex()
+                                    .gap(px(spacing::S))
+                                    .child(
+                                        Button::new("add-theme-zip")
+                                            .label("Add ZIP")
+                                            .on_click(cx.listener(|this, _, _, cx| this.choose_theme_to_add(false, cx))),
+                                    )
+                                    .child(
+                                        Button::new("add-theme-folder")
+                                            .label("Add folder")
+                                            .on_click(cx.listener(|this, _, _, cx| this.choose_theme_to_add(true, cx))),
+                                    ),
+                            ),
+                    )
                     .child(
                         SettingsCard::new("theme-editor", "Open theme editor")
                             .icon(IconName::Palette)
@@ -715,11 +818,11 @@ impl ConfigureWindow {
                             })),
                     )
                     .child(
-                        SettingsCard::new("themes-folder", "Open themes folder")
+                        SettingsCard::new("themes-folder", "Open my themes folder")
                             .icon(IconName::FolderOpen)
-                            .description("Add your own themes or edit existing ones")
+                            .description("Your own themes are kept here. Delete a folder to remove its theme")
                             .on_click(cx.listener(|this, _, _, cx| {
-                                if let Err(error) = platform::open_folder(&paths::themes_dir()) {
+                                if let Err(error) = open_user_themes_folder() {
                                     this.status = Some((Severity::Error, format!("{error:#}").into()));
                                     cx.notify();
                                 }
@@ -731,6 +834,7 @@ impl ConfigureWindow {
                     .id("theme-gallery")
                     .track_focus(&self.theme_grid_focus)
                     .on_key_down(cx.listener(Self::on_theme_grid_key))
+                    .when(has_own, |gallery| gallery.child(SettingsSection::titled("My themes").child(own_grid)))
                     .when(has_modern, |gallery| {
                         gallery.child(
                             SettingsSection::titled("Modern")
@@ -1067,6 +1171,12 @@ impl Render for ConfigureWindow {
                     ),
             )
     }
+}
+
+fn open_user_themes_folder() -> anyhow::Result<()> {
+    let folder = paths::user_themes_dir();
+    std::fs::create_dir_all(&folder)?;
+    platform::open_folder(&folder)
 }
 
 fn theme_names(themes: &[ThemeInfo], size: &str) -> Vec<String> {

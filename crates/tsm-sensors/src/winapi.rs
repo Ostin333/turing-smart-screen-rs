@@ -2,13 +2,35 @@
 
 use std::ffi::c_void;
 
-use windows::Win32::Foundation::{ERROR_BUFFER_OVERFLOW, ERROR_SUCCESS};
+use windows::Win32::Foundation::{ERROR_BUFFER_OVERFLOW, ERROR_SUCCESS, FILETIME};
 use windows::Win32::NetworkManagement::IpHelper::{
     GAA_FLAG_INCLUDE_PREFIX, GetAdaptersAddresses, IP_ADAPTER_ADDRESSES_LH,
 };
 use windows::Win32::Networking::WinSock::AF_UNSPEC;
 use windows::Win32::System::ProcessStatus::{ENUM_PAGE_FILE_INFORMATION, EnumPageFilesW};
+use windows::Win32::System::Threading::GetSystemTimes;
 use windows::core::{BOOL, PCWSTR};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CpuTimes {
+    idle: u64,
+    total: u64,
+}
+
+impl CpuTimes {
+    pub fn now() -> Option<Self> {
+        let (mut idle, mut kernel_with_idle, mut user) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
+        unsafe { GetSystemTimes(Some(&mut idle), Some(&mut kernel_with_idle), Some(&mut user)) }.ok()?;
+        let ticks = |time: FILETIME| (u64::from(time.dwHighDateTime) << 32) | u64::from(time.dwLowDateTime);
+        Some(Self { idle: ticks(idle), total: ticks(kernel_with_idle) + ticks(user) })
+    }
+
+    pub fn busy_percent_since(self, earlier: Self) -> Option<f64> {
+        let total = self.total.checked_sub(earlier.total).filter(|total| *total > 0)?;
+        let idle = self.idle.saturating_sub(earlier.idle).min(total);
+        Some((total - idle) as f64 / total as f64 * 100.0)
+    }
+}
 
 #[derive(Default)]
 struct PageFileTotals {
@@ -80,4 +102,28 @@ pub fn adapter_names() -> Vec<String> {
         return names;
     }
     Vec::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn busy_percent_is_the_share_of_time_not_idle() {
+        let earlier = CpuTimes { idle: 100, total: 200 };
+        assert_eq!(CpuTimes { idle: 175, total: 300 }.busy_percent_since(earlier), Some(25.0));
+        assert_eq!(CpuTimes { idle: 100, total: 300 }.busy_percent_since(earlier), Some(100.0));
+        assert_eq!(earlier.busy_percent_since(earlier), None);
+    }
+
+    #[test]
+    fn busy_processor_is_measured_without_performance_counters() {
+        let earlier = CpuTimes::now().unwrap();
+        let started = std::time::Instant::now();
+        while started.elapsed() < std::time::Duration::from_millis(300) {
+            std::hint::spin_loop();
+        }
+        let percent = CpuTimes::now().unwrap().busy_percent_since(earlier).unwrap();
+        assert!(percent > 0.0 && percent <= 100.0, "{percent}");
+    }
 }

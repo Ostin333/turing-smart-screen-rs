@@ -9,6 +9,8 @@ use nvml_wrapper::enum_wrappers::device::{Clock, TemperatureSensor};
 use sysinfo::{CpuRefreshKind, DiskRefreshKind, Disks, Gpus, MemoryRefreshKind, Networks, System};
 
 use crate::loadavg::LoadAverage;
+#[cfg(windows)]
+use crate::winapi::CpuTimes;
 use crate::{DiskIoStats, GpuStats, NetStats, Sensors, is_cpu_fan, platform};
 
 const BYTES_PER_MIB: f64 = 1024.0 * 1024.0;
@@ -29,6 +31,8 @@ struct State {
     disks: Disks,
     previous_counters: HashMap<String, (u64, u64)>,
     previous_disk_io: Option<DiskIoSample>,
+    #[cfg(windows)]
+    previous_cpu_times: Option<CpuTimes>,
     reported_missing_interfaces: std::collections::HashSet<String>,
     gpu: GpuBackend,
 }
@@ -42,6 +46,8 @@ struct DiskIoSample {
 pub struct NativeSensors {
     state: Mutex<State>,
     load: LoadAverage,
+    #[cfg(windows)]
+    log_cpu_usage: std::sync::Once,
 }
 
 fn round_one_decimal(value: f64) -> f64 {
@@ -106,7 +112,11 @@ fn average(values: &[f64]) -> f64 {
 impl NativeSensors {
     pub fn new() -> Self {
         let mut system = System::new().expect("system information is supported on this platform");
-        system.refresh_cpu_specifics(CpuRefreshKind::everything());
+        system.refresh_cpu_specifics(if cfg!(windows) {
+            CpuRefreshKind::nothing().with_frequency()
+        } else {
+            CpuRefreshKind::everything()
+        });
         let state = State {
             system,
             networks: Networks::new_with_refreshed_list()
@@ -114,12 +124,16 @@ impl NativeSensors {
             disks: Disks::new().expect("disk information is supported on this platform"),
             previous_counters: HashMap::new(),
             previous_disk_io: None,
+            #[cfg(windows)]
+            previous_cpu_times: CpuTimes::now(),
             reported_missing_interfaces: std::collections::HashSet::new(),
             gpu: detect_gpu(),
         };
         Self {
             state: Mutex::new(state),
             load: LoadAverage::new(),
+            #[cfg(windows)]
+            log_cpu_usage: std::sync::Once::new(),
         }
     }
 
@@ -203,6 +217,29 @@ fn gpu_hwmon_fan_percent() -> f64 {
 }
 
 impl Sensors for NativeSensors {
+    #[cfg(windows)]
+    fn cpu_percentage(&self, interval_seconds: f64) -> f64 {
+        let started = CpuTimes::now();
+        let earlier = if interval_seconds > 0.0 {
+            std::thread::sleep(Duration::from_secs_f64(interval_seconds));
+            started
+        } else {
+            self.lock().previous_cpu_times
+        };
+        let now = CpuTimes::now();
+        self.lock().previous_cpu_times = now;
+        let percent = match (now, earlier) {
+            (Some(now), Some(earlier)) => now.busy_percent_since(earlier),
+            _ => None,
+        };
+        self.log_cpu_usage.call_once(|| match percent {
+            Some(percent) => tracing::info!("CPU usage: {percent:.1} %"),
+            None => tracing::warn!("CPU usage is not available from Windows"),
+        });
+        round_one_decimal(percent.unwrap_or(0.0))
+    }
+
+    #[cfg(not(windows))]
     fn cpu_percentage(&self, interval_seconds: f64) -> f64 {
         {
             let mut state = self.lock();

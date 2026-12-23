@@ -164,6 +164,14 @@ Eight more add the weather, a clock and the date:
 | **Gazette**<br>Newspaper front page with a weather box | <img src="res/themes/Minimal%20Gazette%20Dark/preview.png" width="300" alt="Gazette, dark"> | <img src="res/themes/Minimal%20Gazette%20Light/preview.png" width="300" alt="Gazette, light"> |
 | **Hardware**<br>Drawn CPU, graphics card and memory icons with load bars | <img src="res/themes/Minimal%20Hardware%20Dark/preview.png" width="300" alt="Hardware, dark"> | <img src="res/themes/Minimal%20Hardware%20Light/preview.png" width="300" alt="Hardware, light"> |
 
+Three designs are built from toy bricks, with brick progress bars, a clock and weather. They are fan art, not affiliated with or endorsed by the LEGO Group or Warner Bros.:
+
+| Design | Landscape | Portrait |
+|---|---|---|
+| **Hogwarts Night**<br>Castle with lit windows on a cliff, a broom rider in front of the moon | <img src="res/themes/Hogwarts%20Night%20Dark/preview.png" width="300" alt="Hogwarts Night Dark"> | <img src="res/themes/Hogwarts%20Night%20Dark%20Portrait/preview.png" width="160" alt="Hogwarts Night Dark Portrait"> |
+| **Hogwarts Great Hall**<br>Floating candles, values on the four house banners | <img src="res/themes/Hogwarts%20Great%20Hall%20Dark/preview.png" width="300" alt="Hogwarts Great Hall Dark"> | <img src="res/themes/Hogwarts%20Great%20Hall%20Dark%20Portrait/preview.png" width="160" alt="Hogwarts Great Hall Dark Portrait"> |
+| **Hogwarts Express**<br>Steam train on a viaduct, values on the carriages | <img src="res/themes/Hogwarts%20Express%20Light/preview.png" width="300" alt="Hogwarts Express Light"> | <img src="res/themes/Hogwarts%20Express%20Light%20Portrait/preview.png" width="160" alt="Hogwarts Express Light Portrait"> |
+
 **Cactus** is a portrait theme made by a user, with cacti as progress bars, weather and Ukrainian labels:
 
 <img src="res/themes/Cactus/preview.png" width="240" alt="Cactus">
